@@ -1,0 +1,3531 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La merveilleuse machine à se faire des amis ! — J'enrichis mes phrases</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script>
+    Babel.registerPreset('react-classic', {
+      presets: [
+        [Babel.availablePresets['react'], { runtime: 'classic' }]
+      ]
+    });
+  </script>
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: #FFFDF7;
+      color: #1E293B;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+    .animate-pop {
+      animation: popIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-200 selection:text-amber-950">
+  <div id="root" class="min-h-screen flex flex-col"></div>
+
+  <script type="text/babel" data-presets="react-classic">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    /* =========================================================================
+       DONNÉES PÉDAGOGIQUES DE LA LEÇON (HISTOIRE, QUIZ, ATELIERS, MISSIONS)
+       ========================================================================= */
+
+    const STORY_SPREADS = [
+      {
+        id: 1,
+        pagesLabel: "Pages 1 à 3",
+        badge: "La Ferme Bagatelle",
+        sceneType: "farm",
+        paragraphs: [
+          {
+            page: 1,
+            text: "Pep est tout simplement la poulette la plus amicale de la FERME BAGATELLE. Tous les matins, elle tient à dire bonjour à chaque habitant."
+          },
+          {
+            page: 2,
+            text: "Elle utilise des mots comme merveilleux, fabuleux, magnifique et excellent, et ainsi, elle ensoleille la journée de tous. Elle est extraordinairement attentionnée... et fabuleusement serviable."
+          },
+          {
+            page: 3,
+            text: "Et elle raconte de magnifiques histoires au moment de la traite."
+          }
+        ]
+      },
+      {
+        id: 2,
+        pagesLabel: "Pages 4 et 5",
+        badge: "La Foire agricole",
+        sceneType: "medal",
+        paragraphs: [
+          {
+            page: 4,
+            text: "Pep est si gentille qu'elle a remporté le prix de la poulette la plus gentille à la FOIRE AGRICOLE trois années de suite."
+          },
+          {
+            page: 5,
+            text: "Chaque fois, elle a donné sa médaille à quelqu'un qui en avait plus besoin qu'elle. Pep est tout simplement la poulette la plus sympathique de la FERME BAGATELLE."
+          }
+        ]
+      },
+      {
+        id: 3,
+        pagesLabel: "Pages 6 à 9",
+        badge: "L'écran lumineux",
+        sceneType: "phone",
+        paragraphs: [
+          {
+            page: 6,
+            text: "Un beau matin, alors que Pep rend visite au cheval, elle remarque une lumière éblouissante dans un coin de l'étable. Cette lumière vient d'un écran minuscule. Et sur cet écran minuscule, se trouve une enveloppe encore plus minuscule."
+          },
+          {
+            page: 7,
+            text: "Pep picore l'enveloppe et un mot apparaît : BONJOUR! Quel message merveilleusement gentil! se dit-elle. Alors elle y répond. [Message] BONJOUR!"
+          },
+          {
+            page: 8,
+            text: "Puis un autre message arrive. Et un autre... et un autre... et un autre. [Messages] Bonjour! BONJOUR! BONJOUR! Bonjour! BONJOUR!"
+          },
+          {
+            page: 9,
+            text: "Formidable! se dit-elle. C'est une merveilleuse machine à se faire des amis!"
+          }
+        ]
+      },
+      {
+        id: 4,
+        pagesLabel: "Pages 10 à 13",
+        badge: "La grande fête",
+        sceneType: "cake",
+        paragraphs: [
+          {
+            page: 10,
+            text: "Fidèle à son habitude, Pep va prendre le thé avec ses amies. Mais elle est si occupée à envoyer des messages qu'elle ne lève même pas la tête pour leur dire bonjour. Les vaches ne la trouvent pas très divertissante durant la traite."
+          },
+          {
+            page: 11,
+            text: "Et elle se fait presque écraser en traversant la route."
+          },
+          {
+            page: 12,
+            text: "Le lendemain matin, Pep décide de rencontrer ses merveilleux nouveaux amis."
+          },
+          {
+            page: 13,
+            text: "Elle les invite à une fête... et oublie complètement d'inviter ses bons vieux amis. Elle prépare un énorme gâteau aux trois chocolats et attend."
+          }
+        ]
+      },
+      {
+        id: 5,
+        pagesLabel: "Pages 14 à 17",
+        badge: "Mauvaise surprise !",
+        sceneType: "wolves",
+        paragraphs: [
+          {
+            page: 14,
+            text: "Mais quand les nouveaux amis de Pep arrivent, ils ne sont pas merveilleux du tout. CE SONT DES LOUPS!"
+          },
+          {
+            page: 15,
+            text: "Et ils ne veulent pas manger le gâteau aux trois chocolats!"
+          },
+          {
+            page: 16,
+            text: "ILS VEULENT MANGER DU..."
+          },
+          {
+            page: 17,
+            text: "POULET!"
+          }
+        ]
+      },
+      {
+        id: 6,
+        pagesLabel: "Pages 18 à 23",
+        badge: "Le sauvetage",
+        sceneType: "rescue",
+        paragraphs: [
+          {
+            page: 18,
+            text: "Heureusement pour Pep, ses merveilleux et bons vieux amis ont une idée formidable pour la sauver!"
+          },
+          {
+            page: 19,
+            text: "Ils arrivent juste à temps. GRRRR!"
+          },
+          {
+            page: 20,
+            text: "Les loups s'enfuient dans la forêt en emportant la MACHINE À SE FAIRE DES AMIS."
+          },
+          {
+            page: 21,
+            text: "Pep remercie ses loyaux amis. À la FERME BAGATELLE, personne ne fait plus jamais allusion à la machine à se faire des amis pas si merveilleuse que ça..."
+          },
+          {
+            page: 22,
+            text: "[Messages] Bonjour! Bonjour! BONJOUR! BONJOUR!"
+          },
+          {
+            page: 23,
+            text: "Plus Pep envoie de messages, plus elle en reçoit. Toute la journée... et toute la nuit."
+          }
+        ]
+      }
+    ];
+
+    const PEP_FAVORITE_WORDS = [
+      {
+        word: "merveilleux (merveilleuse)",
+        meaning: "Qui provoque l'admiration, qui est extraordinaire et enchanteur.",
+        example: "Pep prépare une merveilleuse fête pour ses nouveaux amis."
+      },
+      {
+        word: "fabuleux (fabuleuse)",
+        meaning: "Incroyable, remarquable, digne d'une belle histoire.",
+        example: "La poulette raconte des histoires fabuleuses pendant la traite."
+      },
+      {
+        word: "magnifique",
+        meaning: "Très beau, splendide, rempli de grandeur et de beauté.",
+        example: "Quel magnifique gâteau aux trois chocolats !"
+      },
+      {
+        word: "excellent (excellente)",
+        meaning: "D'une très grande qualité, parfait, remarquable.",
+        example: "Le cheval a eu une excellente idée pour sauver son amie."
+      },
+      {
+        word: "formidable",
+        meaning: "Extraordinaire, impressionnant, génial.",
+        example: "Ses loyaux amis trouvent un plan formidable !"
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        statement: "Pep a gardé toutes ses médailles de la Foire agricole dans son poulailler.",
+        isTrue: false,
+        hint: "Relis la page 5 de l'histoire pour voir ce que Pep faisait avec ses médailles.",
+        explanation: "C'est faux ! À chaque fois qu'elle gagnait sa médaille, Pep la donnait à quelqu'un qui en avait plus besoin qu'elle."
+      },
+      {
+        statement: "Pep trouve la machine lumineuse dans un coin de l'étable en rendant visite au cheval.",
+        isTrue: true,
+        hint: "Regarde la page 6 : à quel animal Pep rendait-elle visite ce matin-là ?",
+        explanation: "C'est vrai ! C'est dans l'étable du cheval qu'elle découvre l'écran minuscule."
+      },
+      {
+        statement: "Lorsque Pep utilise le téléphone, elle continue de raconter de belles histoires aux vaches.",
+        isTrue: false,
+        hint: "Relis la page 10 : comment réagissent les vaches durant la traite ?",
+        explanation: "C'est faux ! Pep est tellement absorbée par ses messages qu'elle ne lève même plus la tête et les vaches ne la trouvent plus divertissante."
+      },
+      {
+        statement: "Les nouveaux amis que Pep invite à sa fête sont en réalité des loups affamés.",
+        isTrue: true,
+        hint: "Vérifie les pages 14 à 17 : qui arrive à la fête de Pep ?",
+        explanation: "C'est vrai ! Ce sont des loups qui ne veulent pas du gâteau aux trois chocolats, mais qui veulent manger du poulet !"
+      },
+      {
+        statement: "À la fin de l'histoire, les loups s'enfuient dans la forêt en emportant le téléphone.",
+        isTrue: true,
+        hint: "Relis les pages 20 à 23 : qu'emportent les loups en s'enfuyant ?",
+        explanation: "C'est vrai ! Ils emportent la machine à se faire des amis dans la forêt et continuent de recevoir des messages toute la nuit."
+      }
+    ];
+
+    const SIMPLE_SENTENCES_PRACTICE = [
+      {
+        baseSentence: "La poulette salue ses amis.",
+        hintAdj: "Observe le genre et le nombre : « poulette » est féminin singulier, et « amis » est masculin pluriel.",
+        adjOptions: [
+          {
+            id: "a1",
+            text: "La gentille poulette salue ses loyaux amis.",
+            isCorrect: true,
+            feedback: "Parfait ! « gentille » s'accorde avec « poulette » (fém. sing.) et « loyaux » avec « amis » (masc. plur.)."
+          },
+          {
+            id: "a2",
+            text: "La gentil poulette salue ses loyal amis.",
+            isCorrect: false,
+            feedback: "Attention aux accords ! « poulette » est féminin (gentille) et « amis » est au pluriel (loyaux)."
+          },
+          {
+            id: "a3",
+            text: "La poulette salue ses amis.",
+            isCorrect: false,
+            feedback: "Cette phrase n'a encore aucun adjectif ajouté !"
+          }
+        ],
+        hintComp: "Un complément de phrase répond à la question Où ?, Quand ? ou Comment ? et peut être déplacé.",
+        compOptions: [
+          {
+            id: "c1",
+            text: "Tous les matins,",
+            category: "Quand ?",
+            position: "start",
+            isCorrect: true,
+            feedback: "Bravo ! « Tous les matins » précise QUAND la poulette salue ses amis."
+          },
+          {
+            id: "c2",
+            text: "dans la cour ensoleillée de la ferme",
+            category: "Où ?",
+            position: "end",
+            isCorrect: true,
+            feedback: "Excellent ! « dans la cour ensoleillée de la ferme » précise OÙ se passe l'action."
+          },
+          {
+            id: "c3",
+            text: "et picore des grains de maïs",
+            category: "Autre action",
+            position: "end",
+            isCorrect: false,
+            feedback: "Ce groupe ajoute un deuxième verbe conjugué, ce n'est pas un complément de phrase (Où ? Quand ? Comment ?)."
+          }
+        ]
+      },
+      {
+        baseSentence: "Les vaches écoutent une histoire.",
+        hintAdj: "« vaches » est féminin pluriel, et « histoire » est féminin singulier.",
+        adjOptions: [
+          {
+            id: "b1",
+            text: "Les douces vaches écoutent une magnifique histoire.",
+            isCorrect: true,
+            feedback: "Bravo ! « douces » (fém. plur.) et « magnifique » (fém. sing.) enrichissent très bien la phrase."
+          },
+          {
+            id: "b2",
+            text: "Les doux vaches écoutent une magnifiques histoire.",
+            isCorrect: false,
+            feedback: "Vérifie les accords : « vaches » est féminin pluriel (douces) et « histoire » est au singulier (magnifique)."
+          },
+          {
+            id: "b3",
+            text: "Les vaches écoutent une histoire.",
+            isCorrect: false,
+            feedback: "Il manque les adjectifs pour décrire les vaches et l'histoire."
+          }
+        ],
+        hintComp: "Cherche un groupe de mots qui précise à quel moment ou à quel endroit les vaches écoutent.",
+        compOptions: [
+          {
+            id: "c1",
+            text: "Au moment de la traite,",
+            category: "Quand ?",
+            position: "start",
+            isCorrect: true,
+            feedback: "Exact ! « Au moment de la traite » indique QUAND les vaches écoutent l'histoire."
+          },
+          {
+            id: "c2",
+            text: "avec une grande attention",
+            category: "Comment ?",
+            position: "end",
+            isCorrect: true,
+            feedback: "Superbe ! « avec une grande attention » précise COMMENT elles écoutent."
+          },
+          {
+            id: "c3",
+            text: "qui parle d'une poulette",
+            category: "Complément du nom",
+            position: "end",
+            isCorrect: false,
+            feedback: "Ce groupe précise seulement le nom « histoire » et ne peut pas se déplacer en début de phrase."
+          }
+        ]
+      },
+      {
+        baseSentence: "Le cheval prépare un plan.",
+        hintAdj: "Utilise un mot préféré de Pep pour qualifier le « plan » (masculin singulier).",
+        adjOptions: [
+          {
+            id: "d1",
+            text: "Le courageux cheval prépare un plan formidable.",
+            isCorrect: true,
+            feedback: "Magnifique ! « courageux » et « formidable » donnent beaucoup d'allure à la phrase."
+          },
+          {
+            id: "d2",
+            text: "Le courageuse cheval prépare un plan formidables.",
+            isCorrect: false,
+            feedback: "Attention : « cheval » et « plan » sont au masculin singulier."
+          },
+          {
+            id: "d3",
+            text: "Le cheval prépare un plan.",
+            isCorrect: false,
+            feedback: "Choisis la phrase qui contient des adjectifs expressifs !"
+          }
+        ],
+        hintComp: "Demande-toi OÙ ou COMMENT le cheval prépare son plan pour sauver Pep.",
+        compOptions: [
+          {
+            id: "c1",
+            text: "Dans l'étable sombre,",
+            category: "Où ?",
+            position: "start",
+            isCorrect: true,
+            feedback: "Bravo ! « Dans l'étable sombre » indique OÙ le cheval prépare son plan."
+          },
+          {
+            id: "c2",
+            text: "en chuchotant avec ses amis",
+            category: "Comment ?",
+            position: "end",
+            isCorrect: true,
+            feedback: "Excellent choix ! Cela précise COMMENT il prépare le sauvetage."
+          },
+          {
+            id: "c3",
+            text: "pour sauver Pep",
+            category: "But",
+            position: "end",
+            isCorrect: true,
+            feedback: "Très bien ! Ce complément de phrase précise le but de l'action."
+          }
+        ]
+      },
+      {
+        baseSentence: "Les loups regardent le gâteau.",
+        hintAdj: "« loups » est masculin pluriel (affamés) et « gâteau » est masculin singulier (énorme).",
+        adjOptions: [
+          {
+            id: "e1",
+            text: "Les loups affamés regardent l'énorme gâteau.",
+            isCorrect: true,
+            feedback: "Parfait ! « affamés » (masc. plur.) et « énorme » (masc. sing.) rendent la scène très vivante."
+          },
+          {
+            id: "e2",
+            text: "Les loups affamé regardent l'énormes gâteau.",
+            isCorrect: false,
+            feedback: "Oups ! N'oublie pas le « s » à « affamés » et enlève le « s » à « énorme »."
+          },
+          {
+            id: "e3",
+            text: "Les loups regardent le gâteau.",
+            isCorrect: false,
+            feedback: "Cette phrase est encore trop simple !"
+          }
+        ],
+        hintComp: "Ajoute une précision sur la manière (Comment ?) ou le lieu (Où ?).",
+        compOptions: [
+          {
+            id: "c1",
+            text: "sans aucun intérêt",
+            category: "Comment ?",
+            position: "end",
+            isCorrect: true,
+            feedback: "Exact ! Les loups préfèrent le poulet au gâteau !"
+          },
+          {
+            id: "c2",
+            text: "Devant la porte de la grange,",
+            category: "Où ?",
+            position: "start",
+            isCorrect: true,
+            feedback: "Bravo ! « Devant la porte de la grange » indique OÙ se trouvent les loups."
+          },
+          {
+            id: "c3",
+            text: "aux trois chocolats",
+            category: "Complément du nom",
+            position: "end",
+            isCorrect: false,
+            feedback: "« aux trois chocolats » complète le nom « gâteau », il ne peut pas se déplacer au début de la phrase."
+          }
+        ]
+      }
+    ];
+
+    const MODEL_TEXTS = {
+      A: {
+        title: "Exemple modèle — Mission A : Le plan secret des animaux",
+        intro: "Voici un texte de 5 phrases complètes (entre 4 et 6 phrases) contenant un sujet, un prédicat, des compléments de phrase et une phrase exclamative :",
+        sentences: [
+          {
+            text: "Dans l'étable sombre, les loyaux amis de Pep observent les méchants loups par la fenêtre.",
+            tags: [
+              "Compléments de phrase : Dans l'étable sombre / par la fenêtre",
+              "Sujet : les loyaux amis de Pep",
+              "Prédicat : observent les méchants loups"
+            ]
+          },
+          {
+            text: "Le grand cheval brun imagine un plan formidable pour sauver sa merveilleuse amie.",
+            tags: [
+              "Sujet : Le grand cheval brun",
+              "Prédicat : imagine un plan formidable...",
+              "Mots de Pep : formidable, merveilleuse"
+            ]
+          },
+          {
+            text: "Quelle idée extraordinaire pour faire fuir ces visiteurs dangereux !",
+            tags: [
+              "Phrase exclamative (!)",
+              "Adjectifs : extraordinaire, dangereux"
+            ]
+          },
+          {
+            text: "Tous les animaux courageux se cachent derrière un énorme buisson vert sans faire de bruit.",
+            tags: [
+              "Sujet : Tous les animaux courageux",
+              "Prédicat : se cachent...",
+              "Compléments de phrase (Où ? Comment ?)"
+            ]
+          },
+          {
+            text: "À la tombée de la nuit, ils poussent un rugissement terrible qui effraie les loups.",
+            tags: [
+              "Complément de phrase (Quand ?) : À la tombée de la nuit",
+              "Sujet : ils",
+              "Prédicat : poussent un rugissement terrible..."
+            ]
+          }
+        ]
+      }
+    };
+
+    const WRITING_CRITERIA = [
+      {
+        id: "c1",
+        title: "1. Phrases complètes (Sujet + Prédicat + Complément de phrase)",
+        description: "Chaque phrase commence par une majuscule, finit par un point et contient un sujet, un prédicat (avec un verbe conjugué) et un complément de phrase.",
+        example: "Dans l'étable sombre, le grand cheval brun imagine un plan formidable."
+      },
+      {
+        id: "c2",
+        title: "2. Respect de la longueur (4 à 6 phrases complètes)",
+        description: "Ton récit doit compter entre 4 et 6 phrases complètes qui se suivent logiquement.",
+        example: "4, 5 ou 6 phrases bien construites."
+      },
+      {
+        id: "c3",
+        title: "3. Au moins 2 mots de Pep (ou d'autres adjectifs expressifs)",
+        description: "Enrichis tes noms avec des adjectifs bien accordés en genre et en nombre.",
+        example: "merveilleux, fabuleux, magnifique, excellent, formidable, loyaux..."
+      },
+      {
+        id: "c4",
+        title: "4. Au moins 2 compléments de phrase (Où ? Quand ? Comment ?)",
+        description: "Ajoute des groupes déplaçables qui précisent le lieu, le moment ou la manière.",
+        example: "À la tombée de la nuit... / Sans faire de bruit..."
+      },
+      {
+        id: "c5",
+        title: "5. Au moins 1 phrase exclamative (!)",
+        description: "Exprime une émotion forte (surprise, admiration, courage) avec un point d'exclamation.",
+        example: "Quelle idée formidable pour sauver notre amie !"
+      }
+    ];
+
+    const WOLF_TEXTOS = [
+      {
+        id: 1,
+        rawText: "bonjour poulette vient manger gateau",
+        wolfContext: "🐺 Message #1 : Les loups essaient d'attirer Pep hors du poulailler.",
+        hintStep1: "Ajoute une majuscule au début, une virgule après « poulette », corrige le verbe « viens » (avec -s) et ajoute « le » devant « gâteau » avec un point d'exclamation !",
+        step1Options: [
+          {
+            id: "t1_s1_a",
+            text: "Bonjour poulette, viens manger le gâteau !",
+            isCorrect: true,
+            feedback: "Bravo ! La majuscule, la virgule, l'orthographe de « viens » et « gâteau » et le point d'exclamation rendent le message clair."
+          },
+          {
+            id: "t1_s1_b",
+            text: "bonjour poulette, vient manger le gateau",
+            isCorrect: false,
+            feedback: "Il manque encore la majuscule au début, le « s » à « viens », l'accent sur « gâteau » et la ponctuation finale."
+          },
+          {
+            id: "t1_s1_c",
+            text: "Bonjour poulette vient manger gâteau.",
+            isCorrect: false,
+            feedback: "N'oublie pas la virgule après « poulette » et le déterminant « le » devant « gâteau »."
+          }
+        ],
+        hintStep2: "Ajoute des adjectifs expressifs (comme « gentille » pour la poulette et « délicieux » ou « énorme » pour le gâteau).",
+        step2Options: [
+          {
+            id: "t1_s2_a",
+            text: "Bonjour gentille poulette, viens manger le délicieux gâteau !",
+            isCorrect: true,
+            feedback: "Superbe ! « gentille » (féminin singulier) et « délicieux » (masculin singulier) rendent le texto beaucoup plus charmant."
+          },
+          {
+            id: "t1_s2_b",
+            text: "Bonjour gentil poulette, viens manger le délicieuse gâteau !",
+            isCorrect: false,
+            feedback: "Attention aux accords : « poulette » est féminin (gentille) et « gâteau » est masculin (délicieux)."
+          },
+          {
+            id: "t1_s2_c",
+            text: "Bonjour poulette, viens manger le gâteau !",
+            isCorrect: false,
+            feedback: "Tu n'as pas encore ajouté d'adjectifs pour décrire la poulette et le gâteau !"
+          }
+        ],
+        hintStep3: "Ajoute un complément de phrase qui indique OÙ ou QUAND Pep est invitée à manger le gâteau.",
+        step3Options: [
+          {
+            id: "t1_s3_a",
+            text: "Ce soir, bonjour gentille poulette, viens manger le délicieux gâteau près de la forêt !",
+            category: "Quand ? + Où ?",
+            isCorrect: true,
+            feedback: "Magnifique ! « Ce soir » (Quand ?) et « près de la forêt » (Où ?) complètent parfaitement la phrase."
+          },
+          {
+            id: "t1_s3_b",
+            text: "Bonjour gentille poulette, viens manger le délicieux gâteau dans la cour de la ferme !",
+            category: "Où ?",
+            isCorrect: true,
+            feedback: "Excellent ! « dans la cour de la ferme » précise OÙ se trouve le gâteau."
+          }
+        ]
+      },
+      {
+        id: 2,
+        rawText: "nous somme tes nouveau ami",
+        wolfContext: "🐺 Message #2 : Les loups se font passer pour de merveilleux amis.",
+        hintStep1: "Mets une majuscule à « Nous », écris « sommes » avec -s, et accorde « nouveaux amis » au pluriel (-x et -s) avec un point d'exclamation !",
+        step1Options: [
+          {
+            id: "t2_s1_a",
+            text: "Nous sommes tes nouveaux amis !",
+            isCorrect: true,
+            feedback: "Parfait ! Tous les accords au pluriel (sommes, nouveaux, amis) et la ponctuation sont impeccables."
+          },
+          {
+            id: "t2_s1_b",
+            text: "Nous somme tes nouveau amis.",
+            isCorrect: false,
+            feedback: "Vérifie les accords du pluriel : « nous sommes » et « nouveaux amis »."
+          },
+          {
+            id: "t2_s1_c",
+            text: "nous sommes tes nouveaux ami !",
+            isCorrect: false,
+            feedback: "Il manque la majuscule au début et le « s » à « amis »."
+          }
+        ],
+        hintStep2: "Ajoute un mot préféré de Pep (comme « merveilleux » ou « fabuleux ») pour qualifier « amis ».",
+        step2Options: [
+          {
+            id: "t2_s2_a",
+            text: "Nous sommes tes merveilleux nouveaux amis !",
+            isCorrect: true,
+            feedback: "Bravo ! « merveilleux » est exactement le mot préféré de Pep !"
+          },
+          {
+            id: "t2_s2_b",
+            text: "Nous sommes tes merveilleuse nouveaux amis !",
+            isCorrect: false,
+            feedback: "Attention : « amis » est masculin pluriel, donc on écrit « merveilleux »."
+          },
+          {
+            id: "t2_s2_c",
+            text: "Nous sommes tes nouveaux amis !",
+            isCorrect: false,
+            feedback: "Ajoute un adjectif expressif devant « nouveaux amis »."
+          }
+        ],
+        hintStep3: "Ajoute un complément de phrase qui indique QUAND ou COMMENT ils sont ses amis.",
+        step3Options: [
+          {
+            id: "t2_s3_a",
+            text: "Depuis ce matin, nous sommes tes merveilleux nouveaux amis !",
+            category: "Quand ?",
+            isCorrect: true,
+            feedback: "Excellent ! « Depuis ce matin » indique QUAND cette amitié a commencé."
+          },
+          {
+            id: "t2_s3_b",
+            text: "Nous sommes tes merveilleux nouveaux amis pour la vie !",
+            category: "Quand / Durée ?",
+            isCorrect: true,
+            feedback: "Superbe ! Ce complément de phrase enrichit très bien le message."
+          }
+        ]
+      },
+      {
+        id: 3,
+        rawText: "ouvre la porte vite",
+        wolfContext: "🐺 Message #3 : Les loups sont devant la porte et veulent entrer !",
+        hintStep1: "Mets une majuscule au début (« Ouvre ») et un point d'exclamation à la fin (« ! »).",
+        step1Options: [
+          {
+            id: "t3_s1_a",
+            text: "Ouvre la porte vite !",
+            isCorrect: true,
+            feedback: "Bravo ! La majuscule et le point d'exclamation donnent le bon ton à la phrase."
+          },
+          {
+            id: "t3_s1_b",
+            text: "ouvre la porte vite !",
+            isCorrect: false,
+            feedback: "N'oublie pas la majuscule au premier mot de la phrase : « Ouvre »."
+          },
+          {
+            id: "t3_s1_c",
+            text: "Ouvre la porte vite",
+            isCorrect: false,
+            feedback: "Il manque le point d'exclamation à la fin de la phrase !"
+          }
+        ],
+        hintStep2: "Ajoute un adjectif pour décrire la « porte » (féminin singulier, ex. : « grande », « belle »).",
+        step2Options: [
+          {
+            id: "t3_s2_a",
+            text: "Ouvre la grande porte vite !",
+            isCorrect: true,
+            feedback: "Parfait ! L'adjectif « grande » s'accorde au féminin singulier avec « porte »."
+          },
+          {
+            id: "t3_s2_b",
+            text: "Ouvre la grand porte vite !",
+            isCorrect: false,
+            feedback: "« porte » est un nom féminin : il faut écrire « grande » avec un -e."
+          },
+          {
+            id: "t3_s2_c",
+            text: "Ouvre la porte vite !",
+            isCorrect: false,
+            feedback: "Choisis la phrase qui ajoute un adjectif devant « porte »."
+          }
+        ],
+        hintStep3: "Ajoute un complément de phrase pour préciser OÙ est la porte ou COMMENT l'ouvrir.",
+        step3Options: [
+          {
+            id: "t3_s3_a",
+            text: "Ouvre la grande porte de la grange vite et sans bruit !",
+            category: "Où ? + Comment ?",
+            isCorrect: true,
+            feedback: "Fantastique ! Tu as transformé un texto de 4 mots en une phrase riche et expressive !"
+          },
+          {
+            id: "t3_s3_b",
+            text: "Tout de suite, ouvre la grande porte du poulailler vite !",
+            category: "Quand ? + Où ?",
+            isCorrect: true,
+            feedback: "Bravo ! « Tout de suite » (Quand ?) et « du poulailler » (Où ?) complètent à merveille la phrase."
+          }
+        ]
+      }
+    ];
+
+    const MISSION_A_IDEAS = [
+      {
+        id: "idea1",
+        badge: "Idée 1 • L'ombre géante",
+        title: "👻 Le monstre géant sous un drap blanc",
+        summary: "Le cheval, les vaches et le cochon grimpent les uns sur les autres sous un grand drap blanc. Avec une lampe de poche, ils projettent une ombre immense sur le mur de la grange et rugissent tous ensemble : « GRRRR ! »",
+        starters: [
+          "Dans la cour sombre, les courageux animaux grimpent sous un grand drap blanc.",
+          "Derrière la vieille grange rouge, le grand cheval brun soulève une immense couverture blanche avec ses amis.",
+          "À la tombée de la nuit, une silhouette gigantesque apparaît soudainement devant les méchants loups.",
+          "Avec une lampe de poche brillante, les loyaux habitants de la ferme projettent une ombre effrayante sur le mur."
+        ]
+      },
+      {
+        id: "idea2",
+        badge: "Idée 2 • Le déguisement de lion",
+        title: "🦁 Le cheval déguisé en lion féroce",
+        summary: "Les vaches coiffent le grand cheval brun avec une touffe de paille dorée pour lui faire une crinière de lion. Caché derrière un buisson, il bondit en poussant un rugissement terrible !",
+        starters: [
+          "Derrière les grands buissons, le cheval rusé porte une magnifique crinière en paille dorée.",
+          "Dans l'étable silencieuse, les douces vaches coiffent le cheval courageux avec de la paille brillante.",
+          "Soudainement, un faux lion féroce bondit hors des buissons verts en montrant les dents.",
+          "Au milieu de la cour, le merveilleux cheval pousse un rugissement terrible qui fait trembler les loups."
+        ]
+      },
+      {
+        id: "idea3",
+        badge: "Idée 3 • Le concert effrayant",
+        title: "🥁 Un vacarme épouvantable dans la nuit",
+        summary: "Les animaux attrapent des seaux en métal, des casseroles et des cloches de la ferme. À la tombée de la nuit, ils frappent de toutes leurs forces en grognant comme des ours furieux.",
+        starters: [
+          "À la tombée de la nuit, les loyaux amis frappent sur des seaux métalliques en grognant très fort.",
+          "Près de la porte en bois, les animaux déterminés rassemblent des vieilles casseroles et des cloches bruyantes.",
+          "Tout à coup, un vacarme épouvantable résonne dans toute la Ferme Bagatelle.",
+          "Avec toute leur énergie, les bons vieux amis de Pep imitent une meute de monstres furieux."
+        ]
+      },
+      {
+        id: "idea4",
+        badge: "Idée 4 • L'attaque surprise",
+        title: "🔦 Les yeux brillants dans l'obscurité",
+        summary: "Tous les habitants de la Ferme Bagatelle avancent côte à côte dans le noir avec des lampes de poche allumées. Les loups croient voir une meute de monstres géants et s'enfuient à toute vitesse !",
+        starters: [
+          "Sans faire de bruit, toute la bande d'amis avance dans l'ombre vers les méchants loups.",
+          "Dans l'obscurité profonde, les courageux animaux allument plusieurs lampes de poche éblouissantes.",
+          "Côte à côte, les loyaux protecteurs de Pep forment une rangée impressionnante devant le poulailler.",
+          "En apercevant ces yeux lumineux dans le noir, les visiteurs affamés reculent de terreur."
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       ILLUSTRATIONS STYLE ALBUM JEUNESSE (INSPIRÉES DE NICK BLAND)
+       ========================================================================= */
+
+    function PepEmblem() {
+      return (
+        <svg viewBox="0 0 80 80" className="w-12 h-12 sm:w-14 sm:h-14" aria-label="Pep la poulette">
+          <defs>
+            <radialGradient id="emblemBg" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stopColor="#FFFDF7" />
+              <stop offset="100%" stopColor="#F3EFE6" />
+            </radialGradient>
+            <linearGradient id="emblemFeather" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#525864" />
+              <stop offset="100%" stopColor="#2E323A" />
+            </linearGradient>
+          </defs>
+          <circle cx="40" cy="40" r="38" fill="url(#emblemBg)" stroke="#D6CFC2" strokeWidth="2" />
+          {/* Plumes de queue */}
+          <path d="M16 44 Q10 30 19 28 Q17 36 22 41" fill="#353A44" />
+          <path d="M20 42 Q16 26 25 26 Q23 35 26 40" fill="#464C57" />
+          {/* Corps dodu gris ardoise */}
+          <path d="M20 46 C20 34, 34 31, 45 35 C53 38, 56 47, 50 55 C43 62, 24 61, 20 46 Z" fill="url(#emblemFeather)" />
+          {/* Reflet doux poitrail */}
+          <path d="M42 38 C49 40, 52 47, 47 53 C42 56, 37 52, 38 45 Z" fill="#7D8796" opacity="0.55" />
+          {/* Tête et cou */}
+          <circle cx="48" cy="31" r="11" fill="#3C414B" />
+          {/* Crête rouge corail */}
+          <path d="M42 21 C41 14, 47 13, 48 19 C50 13, 55 15, 53 21 C57 18, 60 22, 55 25 Z" fill="#DF4A3E" />
+          {/* Barbillon */}
+          <path d="M55 35 C58 38, 57 44, 53 43 C51 42, 52 38, 54 35 Z" fill="#DF4A3E" />
+          {/* Bec doré */}
+          <polygon points="58,29 67,32 58,35" fill="#E3A84B" />
+          {/* Oeil expressif */}
+          <circle cx="51" cy="29" r="3.2" fill="#F8FAFC" />
+          <circle cx="52" cy="29" r="1.8" fill="#1E293B" />
+          {/* Pattes */}
+          <path d="M34 59 L32 68 M32 68 L27 70 M32 68 L36 70" stroke="#D4953B" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M43 59 L43 68 M43 68 L39 70 M43 68 L48 70" stroke="#D4953B" strokeWidth="2.4" strokeLinecap="round" />
+        </svg>
+      );
+    }
+
+    function BookCoverIllustration() {
+      return (
+        <svg
+          viewBox="0 0 380 400"
+          className="w-full max-w-xs mx-auto h-auto rounded-2xl shadow-lg border-4 border-[#E8E2D5]"
+          aria-label="Couverture illustrée : La merveilleuse machine à se faire des amis de Nick Bland"
+        >
+          <defs>
+            <linearGradient id="barnWallLeft" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#6D6B68" />
+              <stop offset="100%" stopColor="#8A8782" />
+            </linearGradient>
+            <linearGradient id="whiteWoodBg" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#F4F1EA" />
+              <stop offset="100%" stopColor="#E3DDD1" />
+            </linearGradient>
+            <linearGradient id="floorStraw" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#DDD5C7" />
+              <stop offset="100%" stopColor="#C8BFA8" />
+            </linearGradient>
+            <radialGradient id="phoneGlowCover" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+              <stop offset="55%" stopColor="#E0F2FE" stopOpacity="0.65" />
+              <stop offset="100%" stopColor="#BAE6FD" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id="pepCharcoal" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#565C68" />
+              <stop offset="55%" stopColor="#3B404A" />
+              <stop offset="100%" stopColor="#262A31" />
+            </linearGradient>
+            <radialGradient id="greenAppleGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stopColor="#A3D95B" />
+              <stop offset="60%" stopColor="#6BA332" />
+              <stop offset="100%" stopColor="#46731D" />
+            </radialGradient>
+          </defs>
+
+          {/* Arrière-plan gauche : box de l'étable et pattes du cheval */}
+          <rect x="0" y="0" width="125" height="315" fill="url(#barnWallLeft)" />
+          {/* Planches horizontales de l'étable */}
+          <line x1="0" y1="55" x2="115" y2="55" stroke="#575552" strokeWidth="3" />
+          <line x1="0" y1="115" x2="115" y2="115" stroke="#575552" strokeWidth="3" />
+          <line x1="0" y1="175" x2="115" y2="175" stroke="#575552" strokeWidth="3" />
+          <line x1="0" y1="235" x2="115" y2="235" stroke="#575552" strokeWidth="3" />
+          {/* Silhouette douce du cheval dans l'ombre */}
+          <path d="M18 0 C22 45, 16 80, 34 95 L38 145 L50 145 L52 98 L68 145 L80 145 L78 88 C86 65, 82 25, 76 0 Z" fill="#9B9790" opacity="0.55" />
+
+          {/* Mur de planches blanches peintes à droite */}
+          <rect x="115" y="0" width="265" height="310" fill="url(#whiteWoodBg)" />
+          {/* Lattes verticales */}
+          {[148, 182, 216, 250, 284, 318, 352].map((xPos) => (
+            <line key={xPos} x1={xPos} y1="0" x2={xPos} y2="305" stroke="#CFC8BA" strokeWidth="2" />
+          ))}
+          {/* Traverses horizontales en bois */}
+          <rect x="115" y="20" width="265" height="16" fill="#E7E1D5" stroke="#CBC3B4" strokeWidth="1.5" />
+          <rect x="115" y="255" width="265" height="18" fill="#E2DBD0" stroke="#C5BCAE" strokeWidth="1.5" />
+          {/* Poteau vertical gauche */}
+          <rect x="104" y="0" width="22" height="312" fill="#DCD6CA" stroke="#B8B0A2" strokeWidth="2" />
+
+          {/* Sol de la grange */}
+          <path d="M0 305 Q190 296 380 308 L380 400 L0 400 Z" fill="url(#floorStraw)" />
+
+          {/* Typographie style couverture d'album */}
+          <text x="248" y="42" textAnchor="middle" fill="#465362" fontSize="17" fontWeight="800" letterSpacing="2">
+            ~ LA ~
+          </text>
+          <text
+            x="248"
+            y="84"
+            textAnchor="middle"
+            fill="#DF4A3E"
+            fontSize="36"
+            fontWeight="700"
+            fontFamily="Georgia, serif"
+            fontStyle="italic"
+          >
+            Merveilleuse
+          </text>
+          {/* Bannière ruban bleu ardoise */}
+          <polygon points="148,96 348,96 340,113 348,130 148,130 156,113" fill="#3B4E63" />
+          <text x="248" y="120" textAnchor="middle" fill="#F8FAFC" fontSize="22" fontWeight="800" letterSpacing="4">
+            MACHINE
+          </text>
+          <text x="248" y="152" textAnchor="middle" fill="#475569" fontSize="16" fontWeight="800" letterSpacing="1.5">
+            À SE FAIRE DES
+          </text>
+          <text x="248" y="196" textAnchor="middle" fill="#43A047" fontSize="42" fontWeight="900" letterSpacing="4">
+            AMIS
+          </text>
+          <text x="248" y="222" textAnchor="middle" fill="#64748B" fontSize="14" fontWeight="800" letterSpacing="3">
+            NICK BLAND
+          </text>
+
+          {/* Touffes d'herbe et brins de paille au sol */}
+          <g stroke="#689F38" strokeWidth="2.5" strokeLinecap="round">
+            <path d="M275 338 L270 322 M280 338 L282 318 M286 338 L293 324" />
+            <path d="M312 365 L307 348 M318 365 L322 346 M324 365 L331 351" />
+          </g>
+
+          {/* Trois pommes vertes à droite */}
+          <g>
+            <ellipse cx="328" cy="340" rx="22" ry="20" fill="url(#greenAppleGrad)" />
+            <path d="M328 321 Q330 314 334 313" stroke="#5D4037" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+            <ellipse cx="321" cy="332" rx="5" ry="3" fill="#DCEDC8" opacity="0.6" />
+
+            <ellipse cx="358" cy="336" rx="21" ry="19" fill="url(#greenAppleGrad)" />
+            <path d="M358 318 Q360 311 364 310" stroke="#5D4037" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+
+            <ellipse cx="348" cy="356" rx="23" ry="21" fill="url(#greenAppleGrad)" />
+            <ellipse cx="340" cy="348" rx="6" ry="3.5" fill="#DCEDC8" opacity="0.65" />
+          </g>
+
+          {/* Téléphone posé au sol avec halo lumineux */}
+          <ellipse cx="215" cy="352" rx="78" ry="34" fill="url(#phoneGlowCover)" />
+          <g transform="translate(152, 336) rotate(-4)">
+            <rect x="0" y="0" width="122" height="32" rx="10" fill="#2B303A" stroke="#181B20" strokeWidth="2" />
+            <polygon points="14,5 108,5 114,22 8,22" fill="#F8FAFC" />
+            <ellipse cx="61" cy="13" rx="45" ry="7" fill="#E0F2FE" />
+          </g>
+
+          {/* Pep la poulette gris ardoise penchée vers l'écran */}
+          <g transform="translate(26, 175)">
+            {/* Plumes de la queue relevées */}
+            <path d="M22 68 C6 45, 8 24, 18 22 C22 35, 28 50, 34 62 Z" fill="#2E323A" />
+            <path d="M30 64 C16 38, 20 16, 30 16 C33 32, 37 48, 42 60 Z" fill="#3D424D" />
+            <path d="M38 62 C28 38, 32 18, 41 20 C42 35, 45 48, 48 58 Z" fill="#4B525F" />
+
+            {/* Pattes dorées */}
+            <path d="M78 135 L68 175 M68 175 L52 178 M68 175 L64 184 M68 175 L82 181" stroke="#C88A36" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            <path d="M104 134 L100 176 M100 176 L85 180 M100 176 L99 185 M100 176 L116 182" stroke="#D99B43" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+
+            {/* Corps rond et dodu */}
+            <path
+              d="M25 76 C24 52, 54 44, 86 52 C116 60, 134 84, 134 112 C134 136, 108 148, 76 144 C45 140, 26 112, 25 76 Z"
+              fill="url(#pepCharcoal)"
+            />
+            {/* Aile texturée */}
+            <path
+              d="M46 74 C66 66, 94 74, 102 96 C92 114, 64 114, 48 98 C42 90, 42 80, 46 74 Z"
+              fill="#4E5563"
+              stroke="#2C3038"
+              strokeWidth="1.5"
+            />
+            {/* Poitrail clair */}
+            <path
+              d="M114 96 C128 102, 134 118, 126 132 C116 140, 104 132, 106 116 Z"
+              fill="#9AA5B4"
+              opacity="0.7"
+            />
+            {/* Tête penchée vers le téléphone */}
+            <ellipse cx="136" cy="122" rx="22" ry="19" fill="#464C57" />
+            {/* Crête rouge corail */}
+            <path
+              d="M148 106 C156 96, 166 102, 160 112 C170 108, 175 117, 164 123 C172 124, 171 133, 160 131 Z"
+              fill="#E04F45"
+            />
+            {/* Barbillon rouge */}
+            <path d="M134 138 C132 148, 139 152, 143 144 C145 140, 140 137, 134 138 Z" fill="#D94338" />
+            {/* Bec pointé vers l'écran */}
+            <polygon points="146,133 157,145 139,140" fill="#E3A84B" />
+            {/* Oeil curieux */}
+            <circle cx="147" cy="122" r="4.5" fill="#F8FAFC" />
+            <circle cx="148.5" cy="123" r="2.4" fill="#1E293B" />
+          </g>
+        </svg>
+      );
+    }
+
+    function StoryIllustration({ sceneType }) {
+      switch (sceneType) {
+        case "farm":
+          return (
+            <svg viewBox="0 0 420 270" className="w-full max-w-md mx-auto h-auto rounded-2xl shadow-md border-4 border-[#EAE3D5]" aria-label="Pep la poulette devant la ferme Bagatelle">
+              <defs>
+                <linearGradient id="skyWarm-farm" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#E6F0EC" />
+                  <stop offset="100%" stopColor="#F7F3E8" />
+                </linearGradient>
+                <linearGradient id="grassPastel-farm" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#B8D89C" />
+                  <stop offset="100%" stopColor="#8DB86E" />
+                </linearGradient>
+                <linearGradient id="pepBody-farm" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#565C68" />
+                  <stop offset="100%" stopColor="#2D3139" />
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="420" height="270" fill="url(#skyWarm-farm)" />
+              {/* Soleil doux aquarelle */}
+              <circle cx="345" cy="54" r="32" fill="#F7DC79" opacity="0.75" />
+              <circle cx="345" cy="54" r="22" fill="#F4C95D" opacity="0.85" />
+
+              {/* Grange en bois patiné rouge et blanc */}
+              <polygon points="35,112 115,52 195,112" fill="#B84A3E" />
+              <polygon points="48,112 115,62 182,112" fill="#CC5A4D" />
+              <rect x="52" y="112" width="126" height="86" fill="#C45346" />
+              {/* Lattes verticales de la grange */}
+              {[72, 92, 112, 132, 152].map((x) => (
+                <line key={x} x1={x} y1="112" x2={x} y2="198" stroke="#9E3B30" strokeWidth="2" />
+              ))}
+              {/* Porte blanche de la grange */}
+              <rect x="86" y="136" width="58" height="62" fill="#F2EFE8" stroke="#D5CEC0" strokeWidth="2" />
+              <line x1="86" y1="136" x2="144" y2="198" stroke="#D5CEC0" strokeWidth="2" />
+              <line x1="144" y1="136" x2="86" y2="198" stroke="#D5CEC0" strokeWidth="2" />
+
+              {/* Clôture en bois blanc */}
+              <rect x="178" y="156" width="242" height="10" fill="#EFECE4" stroke="#CFC7B8" strokeWidth="1.5" />
+              <rect x="178" y="178" width="242" height="10" fill="#EFECE4" stroke="#CFC7B8" strokeWidth="1.5" />
+              {[210, 270, 330, 390].map((px) => (
+                <rect key={px} x={px} y="144" width="14" height="58" rx="2" fill="#F4F1EA" stroke="#C8C0B0" strokeWidth="1.5" />
+              ))}
+
+              {/* Prairie texturée */}
+              <path d="M0 194 Q140 184 260 194 T420 190 L420 270 L0 270 Z" fill="url(#grassPastel-farm)" />
+              {/* Coups de pinceau herbe */}
+              <g stroke="#6D9B4E" strokeWidth="2.5" strokeLinecap="round">
+                <path d="M40 228 L36 214 M46 228 L48 212 M52 228 L57 216" />
+                <path d="M165 242 L161 228 M171 242 L173 226 M177 242 L182 230" />
+                <path d="M348 232 L344 218 M354 232 L356 216 M360 232 L365 220" />
+              </g>
+
+              {/* Pommes vertes près de la clôture */}
+              <circle cx="332" cy="212" r="11" fill="#7CB342" />
+              <circle cx="348" cy="216" r="10" fill="#689F38" />
+
+              {/* Pep la poulette gris ardoise saluant le matin */}
+              <g transform="translate(215, 118)">
+                {/* Queue */}
+                <path d="M14 55 C2 36, 6 20, 14 20 C17 32, 21 44, 26 52 Z" fill="#2E323A" />
+                <path d="M21 52 C11 32, 16 15, 24 17 C26 30, 29 42, 33 50 Z" fill="#424854" />
+                {/* Pattes */}
+                <path d="M44 92 L41 116 M41 116 L32 119 M41 116 L49 119" stroke="#D4953B" strokeWidth="3.5" strokeLinecap="round" />
+                <path d="M62 92 L62 116 M62 116 L54 119 M62 116 L71 119" stroke="#D4953B" strokeWidth="3.5" strokeLinecap="round" />
+                {/* Corps */}
+                <ellipse cx="52" cy="64" rx="34" ry="30" fill="url(#pepBody-farm)" />
+                {/* Poitrail clair */}
+                <path d="M68 48 C80 54, 83 68, 75 78 C67 83, 60 76, 62 62 Z" fill="#9AA5B4" opacity="0.65" />
+                {/* Aile */}
+                <path d="M32 58 Q50 50 60 66 Q46 78 32 58 Z" fill="#525866" stroke="#2D3139" strokeWidth="1.5" />
+                {/* Tête */}
+                <circle cx="66" cy="34" r="18" fill="#454B57" />
+                {/* Crête rouge */}
+                <path d="M56 17 C55 8, 63 7, 65 15 C68 7, 75 10, 72 18 C77 14, 81 20, 74 23 Z" fill="#E04F45" />
+                {/* Barbillon */}
+                <path d="M77 41 C81 46, 79 53, 74 51 C71 49, 73 44, 77 41 Z" fill="#D94338" />
+                {/* Bec */}
+                <polygon points="82,31 95,35 82,39" fill="#E3A84B" />
+                {/* Oeil joyeux */}
+                <circle cx="71" cy="31" r="3.8" fill="#F8FAFC" />
+                <circle cx="72.5" cy="31" r="2" fill="#1E293B" />
+              </g>
+            </svg>
+          );
+
+        case "medal":
+          return (
+            <svg viewBox="0 0 420 270" className="w-full max-w-md mx-auto h-auto rounded-2xl shadow-md border-4 border-[#EAE3D5]" aria-label="Médaille de la poulette la plus gentille de la Foire agricole">
+              <defs>
+                <linearGradient id="parchmentBg-medal" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#FAF5E8" />
+                  <stop offset="100%" stopColor="#EDE4D0" />
+                </linearGradient>
+                <radialGradient id="goldCoin-medal" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stopColor="#FDE68A" />
+                  <stop offset="55%" stopColor="#EAB308" />
+                  <stop offset="100%" stopColor="#B45309" />
+                </radialGradient>
+              </defs>
+              <rect x="0" y="0" width="420" height="270" fill="url(#parchmentBg-medal)" />
+              {/* Fanions de foire agricole */}
+              <path d="M0 18 Q210 48 420 18" stroke="#8C7F6A" strokeWidth="2" fill="none" />
+              <polygon points="35,23 55,26 43,46" fill="#DF4A3E" />
+              <polygon points="85,29 105,31 93,51" fill="#3B4E63" />
+              <polygon points="135,33 155,34 144,54" fill="#6BA332" />
+              <polygon points="265,34 285,33 276,54" fill="#E3A84B" />
+              <polygon points="315,31 335,29 327,51" fill="#DF4A3E" />
+              <polygon points="365,26 385,23 377,46" fill="#3B4E63" />
+
+              {/* Grande médaille d'or au centre-droit */}
+              <g transform="translate(235, 58)">
+                <polygon points="24,0 56,72 38,72 6,0" fill="#DF4A3E" />
+                <polygon points="88,0 56,72 74,72 106,0" fill="#3B4E63" />
+                <circle cx="56" cy="108" r="52" fill="url(#goldCoin-medal)" stroke="#92400E" strokeWidth="3" />
+                <circle cx="56" cy="108" r="41" fill="none" stroke="#FEF3C7" strokeWidth="2" strokeDasharray="5 3" />
+                <polygon
+                  points="56,79 64,97 84,99 69,112 73,131 56,121 39,131 43,112 28,99 48,97"
+                  fill="#FEF08A"
+                  stroke="#B45309"
+                  strokeWidth="1.5"
+                />
+                <text x="56" y="176" textAnchor="middle" fill="#78350F" fontSize="13" fontWeight="800">
+                  1er PRIX • FOIRE AGRICOLE
+                </text>
+              </g>
+
+              {/* Pep offrant généreusement sa médaille */}
+              <g transform="translate(56, 108)">
+                <path d="M14 55 C2 36, 6 20, 14 20 C17 32, 21 44, 26 52 Z" fill="#2E323A" />
+                <path d="M21 52 C11 32, 16 15, 24 17 C26 30, 29 42, 33 50 Z" fill="#424854" />
+                <path d="M44 92 L41 116 M41 116 L32 119 M41 116 L49 119" stroke="#D4953B" strokeWidth="3.5" strokeLinecap="round" />
+                <path d="M62 92 L62 116 M62 116 L54 119 M62 116 L71 119" stroke="#D4953B" strokeWidth="3.5" strokeLinecap="round" />
+                <ellipse cx="52" cy="64" rx="34" ry="30" fill="#3F4550" />
+                <path d="M68 48 C80 54, 83 68, 75 78 C67 83, 60 76, 62 62 Z" fill="#9AA5B4" opacity="0.65" />
+                {/* Aile tendue vers la médaille */}
+                <path d="M56 58 Q84 48 98 58 Q82 72 56 68 Z" fill="#565D6B" stroke="#2D3139" strokeWidth="1.5" />
+                <circle cx="66" cy="34" r="18" fill="#454B57" />
+                <path d="M56 17 C55 8, 63 7, 65 15 C68 7, 75 10, 72 18 C77 14, 81 20, 74 23 Z" fill="#E04F45" />
+                <path d="M77 41 C81 46, 79 53, 74 51 Z" fill="#D94338" />
+                <polygon points="82,31 95,35 82,39" fill="#E3A84B" />
+                <circle cx="71" cy="31" r="3.8" fill="#F8FAFC" />
+                <circle cx="72.5" cy="31" r="2" fill="#1E293B" />
+              </g>
+            </svg>
+          );
+
+        case "phone":
+          return (
+            <svg viewBox="0 0 420 270" className="w-full max-w-md mx-auto h-auto rounded-2xl shadow-md border-4 border-[#EAE3D5]" aria-label="Pep découvre l'écran lumineux dans l'étable">
+              <defs>
+                <linearGradient id="woodWall-phone" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#F3EFE6" />
+                  <stop offset="100%" stopColor="#E1DBD0" />
+                </linearGradient>
+                <radialGradient id="screenHalo-phone" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="1" />
+                  <stop offset="50%" stopColor="#BAE6FD" stopOpacity="0.7" />
+                  <stop offset="100%" stopColor="#38BDF8" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              {/* Fond étable gauche + mur planches blanches droite */}
+              <rect x="0" y="0" width="110" height="215" fill="#6F6D69" />
+              <rect x="110" y="0" width="310" height="215" fill="url(#woodWall-phone)" />
+              {[150, 190, 230, 270, 310, 350, 390].map((x) => (
+                <line key={x} x1={x} y1="0" x2={x} y2="215" stroke="#CFC8BA" strokeWidth="2" />
+              ))}
+              <rect x="102" y="0" width="16" height="215" fill="#D8D1C4" stroke="#B7AFA0" strokeWidth="1.5" />
+              {/* Sol de paille */}
+              <path d="M0 210 Q210 202 420 212 L420 270 L0 270 Z" fill="#D8CFC0" />
+
+              {/* Bulles de messages BONJOUR! flottant au-dessus du téléphone */}
+              <g transform="translate(245, 36)">
+                <rect x="0" y="0" width="112" height="32" rx="14" fill="#43A047" />
+                <text x="56" y="21" textAnchor="middle" fill="#FFFFFF" fontSize="14" fontWeight="800">BONJOUR !</text>
+                <rect x="28" y="42" width="116" height="32" rx="14" fill="#3B4E63" />
+                <text x="86" y="63" textAnchor="middle" fill="#FEF08A" fontSize="14" fontWeight="800">BONJOUR !</text>
+                <rect x="8" y="84" width="106" height="30" rx="14" fill="#DF4A3E" />
+                <text x="61" y="104" textAnchor="middle" fill="#FFFFFF" fontSize="13" fontWeight="800">BONJOUR !</text>
+              </g>
+
+              {/* Halo et téléphone posé au sol */}
+              <ellipse cx="268" cy="232" rx="74" ry="30" fill="url(#screenHalo-phone)" />
+              <g transform="translate(214, 220) rotate(-3)">
+                <rect x="0" y="0" width="106" height="26" rx="8" fill="#262A32" />
+                <polygon points="12,4 94,4 99,18 7,18" fill="#F8FAFC" />
+              </g>
+
+              {/* Pommes vertes à droite */}
+              <circle cx="372" cy="232" r="15" fill="#7CB342" />
+              <circle cx="395" cy="238" r="14" fill="#558B2F" />
+
+              {/* Pep gris ardoise penchée vers le téléphone */}
+              <g transform="translate(65, 96)">
+                <path d="M18 56 C4 36, 6 18, 15 17 C18 28, 23 41, 28 51 Z" fill="#2E323A" />
+                <path d="M25 53 C13 31, 17 12, 26 12 C28 26, 32 39, 36 49 Z" fill="#424854" />
+                <path d="M66 112 L58 144 M58 144 L44 147 M58 144 L69 148" stroke="#C88A36" strokeWidth="4" strokeLinecap="round" />
+                <path d="M88 111 L85 145 M85 145 L72 148 M85 145 L98 149" stroke="#D99B43" strokeWidth="4" strokeLinecap="round" />
+                <path d="M22 62 C21 42, 46 35, 74 42 C99 49, 114 69, 114 92 C114 112, 92 122, 65 119 C39 116, 23 92, 22 62 Z" fill="#3E434E" />
+                <path d="M40 60 C57 53, 80 60, 87 78 C79 93, 55 93, 42 80 Z" fill="#505766" stroke="#2C3038" strokeWidth="1.5" />
+                <ellipse cx="116" cy="100" rx="19" ry="16" fill="#464C57" />
+                <path d="M126 86 C133 78, 142 83, 137 91 C145 88, 149 95, 140 100 Z" fill="#E04F45" />
+                <polygon points="125,109 135,119 119,115" fill="#E3A84B" />
+                <circle cx="126" cy="100" r="3.8" fill="#F8FAFC" />
+                <circle cx="127" cy="101" r="2" fill="#1E293B" />
+              </g>
+            </svg>
+          );
+
+        case "cake":
+          return (
+            <svg viewBox="0 0 420 270" className="w-full max-w-md mx-auto h-auto rounded-2xl shadow-md border-4 border-[#EAE3D5]" aria-label="Énorme gâteau aux trois chocolats">
+              <defs>
+                <linearGradient id="bgCream-cake" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#F9F4EA" />
+                  <stop offset="100%" stopColor="#ECE3D3" />
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="420" height="270" fill="url(#bgCream-cake)" />
+              {/* Nappe champêtre */}
+              <rect x="0" y="198" width="420" height="72" fill="#E2D9C8" />
+              <line x1="0" y1="198" x2="420" y2="198" stroke="#C5B9A5" strokeWidth="2.5" />
+
+              {/* Plat sur pied en céramique */}
+              <rect x="255" y="192" width="30" height="22" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="2" />
+              <ellipse cx="270" cy="214" rx="46" ry="9" fill="#E2E8F0" />
+              <ellipse cx="270" cy="192" rx="92" ry="13" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
+
+              {/* Étage 1 : Chocolat noir */}
+              <rect x="196" y="150" width="148" height="40" rx="8" fill="#4A2511" />
+              {/* Étage 2 : Chocolat au lait */}
+              <rect x="212" y="114" width="116" height="38" rx="8" fill="#7B4222" />
+              {/* Étage 3 : Chocolat blanc avec glaçage coulant */}
+              <rect x="228" y="82" width="84" height="34" rx="8" fill="#FDF6E3" stroke="#E6D8B8" strokeWidth="1.5" />
+              <path d="M228 88 Q236 102 244 90 Q252 106 260 91 Q270 104 280 90 Q290 105 300 91 Q306 100 312 88 L312 82 L228 82 Z" fill="#5C2D16" />
+              {/* Cerise sur le sommet */}
+              <circle cx="270" cy="74" r="8" fill="#DF4A3E" />
+              <path d="M270 66 Q276 56 283 55" stroke="#558B2F" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+
+              {/* Pep absorbée par son téléphone à gauche */}
+              <g transform="translate(42, 92)">
+                <path d="M14 55 C2 36, 6 20, 14 20 C17 32, 21 44, 26 52 Z" fill="#2E323A" />
+                <path d="M44 92 L41 118 M41 118 L32 121 M41 118 L49 121" stroke="#D4953B" strokeWidth="3.5" strokeLinecap="round" />
+                <path d="M62 92 L62 118 M62 118 L54 121 M62 118 L71 121" stroke="#D4953B" strokeWidth="3.5" strokeLinecap="round" />
+                <ellipse cx="52" cy="64" rx="34" ry="30" fill="#3F4550" />
+                <circle cx="66" cy="36" r="18" fill="#454B57" />
+                <path d="M56 19 C55 10, 63 9, 65 17 C68 9, 75 12, 72 20 Z" fill="#E04F45" />
+                <polygon points="81,35 93,40 80,43" fill="#E3A84B" />
+                {/* Oeil baissé vers l'écran */}
+                <circle cx="71" cy="34" r="3.6" fill="#F8FAFC" />
+                <circle cx="72.5" cy="35.5" r="2" fill="#1E293B" />
+                {/* Téléphone tenu dans l'aile */}
+                <g transform="translate(86, 48) rotate(16)">
+                  <rect x="0" y="0" width="22" height="36" rx="5" fill="#1E293B" />
+                  <rect x="3" y="4" width="16" height="27" rx="3" fill="#BAE6FD" />
+                </g>
+              </g>
+            </svg>
+          );
+
+        case "wolves":
+          return (
+            <svg viewBox="0 0 420 270" className="w-full max-w-md mx-auto h-auto rounded-2xl shadow-md border-4 border-[#EAE3D5]" aria-label="Les loups affamés arrivent à la fête">
+              <defs>
+                <linearGradient id="twilightBg-wolves" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#2A3447" />
+                  <stop offset="100%" stopColor="#465269" />
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="420" height="270" fill="url(#twilightBg-wolves)" />
+              <circle cx="355" cy="48" r="24" fill="#FEF3C7" opacity="0.85" />
+              {/* Sapins en arrière-plan */}
+              <polygon points="45,195 75,85 105,195" fill="#1E2636" />
+              <polygon points="325,195 360,75 395,195" fill="#1E2636" />
+
+              {/* Loup principal au centre */}
+              <g transform="translate(145, 48)">
+                <polygon points="20,52 32,8 56,42" fill="#475569" />
+                <polygon points="110,52 98,8 74,42" fill="#475569" />
+                <ellipse cx="65" cy="78" rx="52" ry="45" fill="#525D6E" />
+                <ellipse cx="65" cy="92" rx="30" ry="22" fill="#CBD5E1" />
+                {/* Yeux dorés perçants */}
+                <circle cx="45" cy="64" r="7" fill="#FACC15" />
+                <circle cx="85" cy="64" r="7" fill="#FACC15" />
+                <circle cx="45" cy="64" r="3" fill="#0F172A" />
+                <circle cx="85" cy="64" r="3" fill="#0F172A" />
+                {/* Sourcils froncés */}
+                <line x1="34" y1="53" x2="54" y2="59" stroke="#1E293B" strokeWidth="4" strokeLinecap="round" />
+                <line x1="96" y1="53" x2="76" y2="59" stroke="#1E293B" strokeWidth="4" strokeLinecap="round" />
+                {/* Truffe et crocs */}
+                <ellipse cx="65" cy="83" rx="9" ry="6" fill="#0F172A" />
+                <path d="M44 98 Q65 108 86 98" stroke="#0F172A" strokeWidth="3" fill="none" />
+                <polygon points="48,100 53,113 58,101" fill="#FFFFFF" />
+                <polygon points="72,101 77,113 82,100" fill="#FFFFFF" />
+              </g>
+
+              {/* Clôture en bois au premier plan */}
+              <rect x="0" y="196" width="420" height="14" fill="#D8D0C1" />
+              <rect x="0" y="224" width="420" height="14" fill="#C9C0B0" />
+              {[45, 135, 225, 315, 395].map((x) => (
+                <rect key={x} x={x} y="182" width="16" height="88" fill="#E3DCD0" stroke="#B5AC9C" strokeWidth="1.5" />
+              ))}
+            </svg>
+          );
+
+        case "rescue":
+        default:
+          return (
+            <svg viewBox="0 0 420 270" className="w-full max-w-md mx-auto h-auto rounded-2xl shadow-md border-4 border-[#EAE3D5]" aria-label="Les loyaux amis de la ferme sauvent Pep en rugissant GRRRR devant les loups qui s'enfuient">
+              <defs>
+                <linearGradient id="rescueSkyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#DCE6EE" />
+                  <stop offset="55%" stopColor="#F4EFE4" />
+                  <stop offset="100%" stopColor="#E6DEC8" />
+                </linearGradient>
+                <linearGradient id="rescueGrassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#A6C884" />
+                  <stop offset="100%" stopColor="#759E54" />
+                </linearGradient>
+                <linearGradient id="horseCoatGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#A86B43" />
+                  <stop offset="60%" stopColor="#854D2B" />
+                  <stop offset="100%" stopColor="#5E3319" />
+                </linearGradient>
+                <linearGradient id="pepSlateRescue" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#565C68" />
+                  <stop offset="100%" stopColor="#2C3038" />
+                </linearGradient>
+                <radialGradient id="roarBurstGrad" cx="45%" cy="45%" r="60%">
+                  <stop offset="0%" stopColor="#F59E0B" />
+                  <stop offset="45%" stopColor="#DF4A3E" />
+                  <stop offset="100%" stopColor="#991B1B" />
+                </radialGradient>
+              </defs>
+
+              {/* Ciel crépusculaire style album */}
+              <rect x="0" y="0" width="420" height="270" fill="url(#rescueSkyGrad)" />
+              <circle cx="295" cy="44" r="22" fill="#FEF3C7" opacity="0.85" />
+
+              {/* Forêt de sapins au loin à droite (vers où fuient les loups) */}
+              <g fill="#4A5D5E" opacity="0.75">
+                <polygon points="315,195 338,108 361,195" />
+                <polygon points="348,195 376,92 404,195" />
+                <polygon points="382,195 408,118 430,195" />
+              </g>
+
+              {/* Grange patinée de la Ferme Bagatelle à gauche */}
+              <polygon points="-10,95 48,44 106,95" fill="#A63F34" />
+              <rect x="0" y="95" width="96" height="106" fill="#BA4C40" />
+              {[18, 36, 54, 72].map((bx) => (
+                <line key={bx} x1={bx} y1="95" x2={bx} y2="201" stroke="#8C3228" strokeWidth="2" />
+              ))}
+              <rect x="26" y="128" width="46" height="73" fill="#F2EFE8" stroke="#D1C9BA" strokeWidth="2" />
+
+              {/* Clôture en bois blanc */}
+              <rect x="96" y="164" width="235" height="9" fill="#EFECE4" stroke="#C9C0B0" strokeWidth="1.5" />
+              <rect x="96" y="183" width="235" height="9" fill="#E6E1D6" stroke="#C9C0B0" strokeWidth="1.5" />
+              {[118, 178, 240, 302].map((fx) => (
+                <rect key={fx} x={fx} y="152" width="12" height="52" rx="2" fill="#F4F1EA" stroke="#BFB6A6" strokeWidth="1.5" />
+              ))}
+
+              {/* Prairie texturée */}
+              <path d="M0 198 Q180 188 420 198 L420 270 L0 270 Z" fill="url(#rescueGrassGrad)" />
+              <g stroke="#5D873E" strokeWidth="2.3" strokeLinecap="round">
+                <path d="M26 244 L22 230 M32 244 L34 228 M38 244 L43 232" />
+                <path d="M258 248 L254 234 M264 248 L266 232 M270 248 L275 236" />
+                <path d="M365 234 L361 220 M371 234 L373 218 M377 234 L382 222" />
+              </g>
+
+              {/* Loup en fuite vers la forêt à droite avec le téléphone lumineux */}
+              <g transform="translate(310, 146)">
+                {/* Queue touffue */}
+                <path d="M12 36 Q-6 28 -2 18 Q10 22 18 30 Z" fill="#475569" />
+                {/* Pattes en pleine course */}
+                <path d="M22 48 L10 64 M32 48 L24 66 M52 46 L66 62 M60 44 L76 56" stroke="#334155" strokeWidth="4.5" strokeLinecap="round" />
+                {/* Corps élancé du loup */}
+                <ellipse cx="42" cy="36" rx="26" ry="15" transform="rotate(-12 42 36)" fill="#525D6E" />
+                {/* Tête tournée vers la forêt */}
+                <circle cx="68" cy="24" r="13" fill="#475569" />
+                <polygon points="62,13 66,2 72,12" fill="#334155" />
+                <polygon points="78,22 92,25 78,30" fill="#64748B" />
+                <circle cx="73" cy="21" r="2.3" fill="#FACC15" />
+                {/* Petit téléphone brillant emporté dans sa gueule */}
+                <rect x="84" y="24" width="14" height="8" rx="2" transform="rotate(14 84 24)" fill="#1E293B" />
+                <rect x="86" y="25" width="10" height="5" rx="1" transform="rotate(14 86 25)" fill="#E0F2FE" />
+              </g>
+
+              {/* Éclat sonore dramatique GRRRR ! */}
+              <g transform="translate(152, 16)">
+                <polygon
+                  points="16,22 52,8 92,20 132,6 168,24 156,48 172,72 128,68 96,92 78,68 34,74 12,52"
+                  fill="url(#roarBurstGrad)"
+                  stroke="#7F1D1D"
+                  strokeWidth="2.5"
+                />
+                <text
+                  x="92"
+                  y="52"
+                  textAnchor="middle"
+                  fill="#FFFDF7"
+                  fontSize="26"
+                  fontWeight="900"
+                  letterSpacing="2"
+                  fontFamily="Fredoka, sans-serif"
+                >
+                  GRRRR !
+                </text>
+              </g>
+
+              {/* Grand cheval brun réaliste et expressif */}
+              <g transform="translate(36, 86)">
+                {/* Crinière sombre */}
+                <path d="M48 16 C34 26, 30 50, 36 74 L48 70 C44 48, 48 30, 58 20 Z" fill="#2B190E" />
+                {/* Pattes musclées */}
+                <path d="M36 106 L34 152" stroke="#6B3D20" strokeWidth="9" strokeLinecap="round" />
+                <path d="M52 108 L52 154" stroke="#854D2B" strokeWidth="9" strokeLinecap="round" />
+                <path d="M84 106 L86 152" stroke="#6B3D20" strokeWidth="9" strokeLinecap="round" />
+                <path d="M98 106 L102 154" stroke="#854D2B" strokeWidth="9" strokeLinecap="round" />
+                {/* Sabots */}
+                <rect x="29" y="149" width="10" height="7" rx="2" fill="#1E293B" />
+                <rect x="47" y="151" width="10" height="7" rx="2" fill="#1E293B" />
+                <rect x="81" y="149" width="10" height="7" rx="2" fill="#1E293B" />
+                <rect x="97" y="151" width="10" height="7" rx="2" fill="#1E293B" />
+                {/* Corps et encolure courbée */}
+                <path
+                  d="M28 84 C26 62, 46 56, 62 56 L54 22 C54 12, 72 10, 82 22 L94 42 C98 48, 92 56, 82 56 L78 62 C98 64, 108 78, 104 98 C100 114, 42 116, 28 84 Z"
+                  fill="url(#horseCoatGrad)"
+                />
+                {/* Oreilles */}
+                <polygon points="58,14 55,1 65,11" fill="#6B3D20" />
+                <polygon points="69,13 71,0 77,12" fill="#854D2B" />
+                {/* Chanfrein clair et naseau */}
+                <ellipse cx="91" cy="46" rx="10" ry="8" fill="#C49A76" />
+                <circle cx="94" cy="45" r="2.2" fill="#2B190E" />
+                {/* Oeil déterminé */}
+                <circle cx="74" cy="27" r="3.6" fill="#F8FAFC" />
+                <circle cx="75" cy="27" r="2" fill="#1E293B" />
+              </g>
+
+              {/* Vache laitière tachetée au centre */}
+              <g transform="translate(128, 110)">
+                {/* Pattes */}
+                <path d="M26 86 L24 128" stroke="#CBD5E1" strokeWidth="8.5" strokeLinecap="round" />
+                <path d="M42 88 L42 130" stroke="#F8FAFC" strokeWidth="8.5" strokeLinecap="round" />
+                <path d="M76 86 L78 128" stroke="#CBD5E1" strokeWidth="8.5" strokeLinecap="round" />
+                <path d="M90 86 L92 130" stroke="#F8FAFC" strokeWidth="8.5" strokeLinecap="round" />
+                {/* Corps arrondi */}
+                <ellipse cx="58" cy="64" rx="44" ry="30" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="2" />
+                {/* Taches ardoise */}
+                <path d="M32 48 C44 42, 54 54, 46 66 C38 72, 26 60, 32 48 Z" fill="#334155" />
+                <path d="M66 56 C78 52, 86 64, 78 74 C70 78, 60 68, 66 56 Z" fill="#334155" />
+                {/* Tête de la vache */}
+                <rect x="82" y="22" width="32" height="36" rx="14" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="2" />
+                {/* Cornes */}
+                <path d="M86 24 Q80 12 88 10" stroke="#E2C799" strokeWidth="4" fill="none" strokeLinecap="round" />
+                <path d="M110 24 Q116 12 108 10" stroke="#E2C799" strokeWidth="4" fill="none" strokeLinecap="round" />
+                {/* Museau rose doux */}
+                <ellipse cx="99" cy="49" rx="15" ry="10" fill="#F4A29E" />
+                <circle cx="94" cy="49" r="2" fill="#7F1D1D" />
+                <circle cx="104" cy="49" r="2" fill="#7F1D1D" />
+                {/* Yeux */}
+                <circle cx="92" cy="33" r="3" fill="#1E293B" />
+                <circle cx="106" cy="33" r="3" fill="#1E293B" />
+              </g>
+
+              {/* Pep la poulette gris ardoise protégée devant ses amis */}
+              <g transform="translate(226, 152)">
+                <path d="M10 42 C2 28, 5 16, 11 16 C13 25, 16 34, 20 40 Z" fill="#2E323A" />
+                <path d="M34 72 L31 92 M31 92 L24 94 M31 92 L38 94" stroke="#D4953B" strokeWidth="3.2" strokeLinecap="round" />
+                <path d="M48 72 L48 92 M48 92 L41 94 M48 92 L55 94" stroke="#D4953B" strokeWidth="3.2" strokeLinecap="round" />
+                <ellipse cx="40" cy="50" rx="26" ry="23" fill="url(#pepSlateRescue)" />
+                <path d="M52 38 C62 42, 64 54, 58 61 C51 65, 46 59, 48 49 Z" fill="#9AA5B4" opacity="0.65" />
+                <path d="M24 46 Q38 40 46 52 Q35 62 24 46 Z" fill="#525866" stroke="#2D3139" strokeWidth="1.2" />
+                <circle cx="52" cy="27" r="14" fill="#454B57" />
+                <path d="M44 14 C43 7, 49 6, 51 12 C53 6, 59 8, 56 15 C60 12, 63 16, 58 19 Z" fill="#E04F45" />
+                <path d="M60 32 C63 36, 61 41, 58 39 Z" fill="#D94338" />
+                <polygon points="64,25 75,28 64,31" fill="#E3A84B" />
+                <circle cx="56" cy="25" r="3" fill="#F8FAFC" />
+                <circle cx="57" cy="25" r="1.6" fill="#1E293B" />
+              </g>
+            </svg>
+          );
+      }
+    }
+
+    /* =========================================================================
+       COMPOSANT ONGLET 1 : JE PRÉSENTE L'HISTOIRE !
+       ========================================================================= */
+
+    function TabHistoire({ onEarnStar }) {
+      const [spreadIndex, setSpreadIndex] = useState(0);
+      const [showAllText, setShowAllText] = useState(false);
+      const [selectedPepWord, setSelectedPepWord] = useState(PEP_FAVORITE_WORDS[0]);
+
+      // États du Quiz Vrai ou Faux
+      const [quizIndex, setQuizIndex] = useState(0);
+      const [selectedAnswer, setSelectedAnswer] = useState(null);
+      const [hasAnswered, setHasAnswered] = useState(false);
+      const [showHint, setShowHint] = useState(false);
+      const [score, setScore] = useState(0);
+      const [quizCompleted, setQuizCompleted] = useState(false);
+
+      const currentSpread = STORY_SPREADS[spreadIndex];
+      const currentQuestion = QUIZ_QUESTIONS[quizIndex];
+
+      const handleAnswer = (boolChoice) => {
+        if (hasAnswered) return;
+        setSelectedAnswer(boolChoice);
+        setHasAnswered(true);
+        if (boolChoice === currentQuestion.isTrue) {
+          setScore((prev) => prev + 1);
+        }
+      };
+
+      const handleNextQuestion = () => {
+        // Réinitialisation complète des états locaux de la question
+        setSelectedAnswer(null);
+        setHasAnswered(false);
+        setShowHint(false);
+
+        if (quizIndex < QUIZ_QUESTIONS.length - 1) {
+          setQuizIndex((prev) => prev + 1);
+        } else {
+          setQuizCompleted(true);
+          onEarnStar("histoire");
+        }
+      };
+
+      const handleRestartQuiz = () => {
+        setQuizIndex(0);
+        setSelectedAnswer(null);
+        setHasAnswered(false);
+        setShowHint(false);
+        setScore(0);
+        setQuizCompleted(false);
+      };
+
+      return (
+        <div className="space-y-8 animate-pop">
+          {/* Section 1 : Album interactif */}
+          <section className="bg-white rounded-3xl shadow-md border-2 border-amber-200 p-5 sm:p-8">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-amber-100 pb-5 mb-6">
+              <div>
+                <span className="inline-block bg-amber-100 text-amber-900 font-extrabold text-sm px-3.5 py-1.5 rounded-full mb-2">
+                  Étape 1 • Mise en situation & Lecture
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                  L'histoire de Pep la poulette (Pages 1 à 23)
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAllText((prev) => !prev)}
+                className="self-start md:self-auto bg-amber-50 hover:bg-amber-100 text-amber-900 border-2 border-amber-300 font-bold text-base sm:text-lg px-5 py-3 rounded-2xl transition active:scale-95"
+              >
+                {showAllText ? "📖 Mode livre page par page" : "📜 Afficher tout le texte"}
+              </button>
+            </div>
+
+            {!showAllText ? (
+              <div className="space-y-6">
+                {/* Présentation de la couverture de l'album */}
+                <div className="bg-[#FAF6EE] border-2 border-[#E4DCCA] rounded-3xl p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                  <div className="md:col-span-5">
+                    <BookCoverIllustration />
+                  </div>
+                  <div className="md:col-span-7 space-y-3">
+                    <span className="inline-block bg-[#3B4E63] text-white font-bold text-xs sm:text-sm px-3.5 py-1 rounded-full">
+                      Album jeunesse • Nick Bland (Éditions Scholastic)
+                    </span>
+                    <h3 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                      Bienvenue à la Ferme Bagatelle !
+                    </h3>
+                    <p className="text-base sm:text-lg text-slate-700 leading-relaxed">
+                      Observe bien la couverture du livre : <strong>Pep</strong> est une poulette gris ardoise très curieuse qui découvre un mystérieux écran lumineux sur le plancher de la grange. Lis l'histoire page par page ci-dessous pour découvrir ce qui va lui arriver !
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-amber-50/60 rounded-2xl p-5 sm:p-6 border border-amber-200">
+                  <div className="lg:col-span-5 flex flex-col items-center">
+                    <StoryIllustration sceneType={currentSpread.sceneType} />
+                    <span className="mt-3 inline-block bg-white border border-amber-300 text-amber-900 font-bold text-sm px-4 py-1.5 rounded-full shadow-sm">
+                      {currentSpread.badge} • {currentSpread.pagesLabel}
+                    </span>
+                  </div>
+
+                  <div className="lg:col-span-7 space-y-4">
+                    {currentSpread.paragraphs.map((item) => (
+                      <div
+                        key={item.page}
+                        className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-amber-100"
+                      >
+                        <div className="flex items-start gap-3">
+                          <span className="shrink-0 bg-red-600 text-white font-display font-bold text-sm px-3 py-1 rounded-xl">
+                            Page {item.page}
+                          </span>
+                          <p className="text-lg sm:text-xl leading-relaxed text-slate-800 break-words">
+                            {item.text}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Contrôles de navigation du livre */}
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                  <button
+                    type="button"
+                    disabled={spreadIndex === 0}
+                    onClick={() => setSpreadIndex((prev) => Math.max(0, prev - 1))}
+                    className={`px-6 py-3.5 rounded-2xl font-bold text-lg transition ${
+                      spreadIndex === 0
+                        ? "bg-slate-100 text-slate-400 cursor-not-allowed"
+                        : "bg-slate-800 hover:bg-slate-700 text-white shadow-md active:scale-95"
+                    }`}
+                  >
+                    ⬅️ Pages précédentes
+                  </button>
+
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {STORY_SPREADS.map((sp, idx) => (
+                      <button
+                        key={sp.id}
+                        type="button"
+                        onClick={() => setSpreadIndex(idx)}
+                        className={`px-3.5 py-2 rounded-xl font-bold text-base transition ${
+                          idx === spreadIndex
+                            ? "bg-amber-500 text-white shadow-sm scale-105"
+                            : "bg-amber-100 text-amber-900 hover:bg-amber-200"
+                        }`}
+                      >
+                        {sp.pagesLabel}
+                      </button>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={spreadIndex === STORY_SPREADS.length - 1}
+                    onClick={() =>
+                      setSpreadIndex((prev) => Math.min(STORY_SPREADS.length - 1, prev + 1))
+                    }
+                    className={`px-6 py-3.5 rounded-2xl font-bold text-lg transition ${
+                      spreadIndex === STORY_SPREADS.length - 1
+                        ? "bg-slate-100 text-slate-400 cursor-not-allowed"
+                        : "bg-amber-500 hover:bg-amber-600 text-white shadow-md active:scale-95"
+                    }`}
+                  >
+                    Pages suivantes ➡️
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4 max-h-[34rem] overflow-y-auto pr-2">
+                {STORY_SPREADS.map((spread) => (
+                  <div key={spread.id} className="bg-amber-50/70 rounded-2xl p-4 sm:p-5 border border-amber-200 space-y-2.5">
+                    <h3 className="font-bold text-lg text-amber-900">{spread.pagesLabel} — {spread.badge}</h3>
+                    {spread.paragraphs.map((p) => (
+                      <p key={p.page} className="text-base sm:text-lg text-slate-800 leading-relaxed break-words">
+                        <strong className="text-red-700">Page {p.page} :</strong> {p.text}
+                      </p>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Section 2 : Les 2 éléments clés à observer (Mise en situation) */}
+          <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Élément 1 : Les mots préférés de Pep */}
+            <div className="bg-white rounded-3xl shadow-md border-2 border-amber-300 p-5 sm:p-7 flex flex-col justify-between">
+              <div>
+                <span className="inline-block bg-amber-100 text-amber-900 font-extrabold text-sm px-3.5 py-1 rounded-full mb-2">
+                  Indice grammatical #1 • Pages 2 et 9
+                </span>
+                <h3 className="text-2xl font-bold text-slate-900 mb-3">
+                  ✨ Les mots préférés de Pep
+                </h3>
+                <p className="text-base sm:text-lg text-slate-700 mb-4 leading-relaxed">
+                  Pour ensoleiller la journée de tous, Pep utilise des <strong>adjectifs expressifs</strong> très positifs. Clique sur chaque mot pour le découvrir :
+                </p>
+
+                <div className="flex flex-wrap gap-2.5 mb-5">
+                  {PEP_FAVORITE_WORDS.map((item) => {
+                    const isSelected = selectedPepWord.word === item.word;
+                    return (
+                      <button
+                        key={item.word}
+                        type="button"
+                        onClick={() => setSelectedPepWord(item)}
+                        className={`px-4 py-2.5 rounded-2xl font-bold text-base sm:text-lg border-2 transition ${
+                          isSelected
+                            ? "bg-amber-500 text-white border-amber-600 shadow-md scale-105"
+                            : "bg-amber-50 text-amber-950 border-amber-300 hover:bg-amber-100"
+                        }`}
+                      >
+                        {item.word.split(" ")[0]}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 sm:p-5">
+                <p className="font-display font-bold text-xl text-amber-900 mb-1">
+                  {selectedPepWord.word}
+                </p>
+                <p className="text-base sm:text-lg text-slate-700 mb-2">
+                  <strong>Sens :</strong> {selectedPepWord.meaning}
+                </p>
+                <p className="text-base sm:text-lg text-amber-950 italic bg-white px-3.5 py-2 rounded-xl border border-amber-200">
+                  « {selectedPepWord.example} »
+                </p>
+              </div>
+            </div>
+
+            {/* Élément 2 : Le mystère des pages 18 et 19 */}
+            <div className="bg-white rounded-3xl shadow-md border-2 border-red-200 p-5 sm:p-7 flex flex-col justify-between gap-4">
+              <div>
+                <span className="inline-block bg-red-100 text-red-900 font-extrabold text-sm px-3.5 py-1 rounded-full mb-2">
+                  Indice narratif #2 • Pages 18 et 19
+                </span>
+                <h3 className="text-2xl font-bold text-slate-900 mb-3">
+                  🦁 Le mystère du « GRRRR ! »
+                </h3>
+                <p className="text-base sm:text-lg text-slate-700 leading-relaxed mb-3">
+                  À la <strong>page 18</strong>, l'auteur écrit : <em>« Heureusement pour Pep, ses merveilleux et bons vieux amis ont une idée formidable pour la sauver ! »</em>
+                </p>
+                <p className="text-base sm:text-lg text-slate-700 leading-relaxed">
+                  Mais à la <strong>page 19</strong>, on ne voit pas ce qu'ils ont fait : on entend juste <strong>« GRRRR ! »</strong>. Ce sera à toi d'inventer leur plan secret dans l'onglet 3 !
+                </p>
+              </div>
+
+              <div className="bg-red-50/70 border-2 border-red-200 rounded-2xl p-3">
+                <StoryIllustration sceneType="rescue" />
+              </div>
+            </div>
+          </section>
+
+          {/* Section 3 : Quiz Vrai ou Faux */}
+          <section className="bg-white rounded-3xl shadow-md border-2 border-sky-200 p-5 sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+              <div>
+                <span className="inline-block bg-sky-100 text-sky-900 font-extrabold text-sm px-3.5 py-1 rounded-full mb-2">
+                  Vérification de la compréhension
+                </span>
+                <h3 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                  🎯 Vrai ou Faux sur l'histoire de Pep ?
+                </h3>
+              </div>
+              {!quizCompleted && (
+                <div className="bg-sky-50 border-2 border-sky-200 px-4 py-2 rounded-2xl font-bold text-sky-950 text-base sm:text-lg">
+                  Question {quizIndex + 1} / {QUIZ_QUESTIONS.length} • Score : {score}
+                </div>
+              )}
+            </div>
+
+            {!quizCompleted ? (
+              <div className="space-y-6">
+                <div className="bg-sky-50/70 border-2 border-sky-200 rounded-2xl p-5 sm:p-7">
+                  <p className="text-xl sm:text-2xl font-bold text-slate-900 leading-relaxed break-words">
+                    « {currentQuestion.statement} »
+                  </p>
+                </div>
+
+                {/* Boutons Vrai / Faux / Indice */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <button
+                    type="button"
+                    disabled={hasAnswered}
+                    onClick={() => handleAnswer(true)}
+                    className={`p-5 rounded-2xl font-display font-bold text-xl sm:text-2xl border-3 transition flex items-center justify-center gap-3 ${
+                      hasAnswered
+                        ? currentQuestion.isTrue
+                          ? "bg-emerald-500 text-white border-emerald-700 shadow-md"
+                          : selectedAnswer === true
+                          ? "bg-rose-500 text-white border-rose-700"
+                          : "bg-slate-100 text-slate-400 border-slate-200"
+                        : "bg-emerald-50 hover:bg-emerald-100 text-emerald-950 border-2 border-emerald-400 active:scale-95"
+                    }`}
+                  >
+                    <span>✅</span> VRAI
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={hasAnswered}
+                    onClick={() => handleAnswer(false)}
+                    className={`p-5 rounded-2xl font-display font-bold text-xl sm:text-2xl border-3 transition flex items-center justify-center gap-3 ${
+                      hasAnswered
+                        ? !currentQuestion.isTrue
+                          ? "bg-emerald-500 text-white border-emerald-700 shadow-md"
+                          : selectedAnswer === false
+                          ? "bg-rose-500 text-white border-rose-700"
+                          : "bg-slate-100 text-slate-400 border-slate-200"
+                        : "bg-rose-50 hover:bg-rose-100 text-rose-950 border-2 border-rose-400 active:scale-95"
+                    }`}
+                  >
+                    <span>❌</span> FAUX
+                  </button>
+                </div>
+
+                {/* Zone d'indice et de rétroaction */}
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  {!hasAnswered && (
+                    <button
+                      type="button"
+                      onClick={() => setShowHint((prev) => !prev)}
+                      className="bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-400 font-bold text-base sm:text-lg px-5 py-3 rounded-2xl transition"
+                    >
+                      🟡 {showHint ? "Masquer l'indice" : "Besoin d'un indice ?"}
+                    </button>
+                  )}
+                </div>
+
+                {showHint && !hasAnswered && (
+                  <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 text-amber-950 text-base sm:text-lg animate-pop">
+                    🟡 <strong>Indice :</strong> {currentQuestion.hint}
+                  </div>
+                )}
+
+                {hasAnswered && (
+                  <div
+                    className={`rounded-2xl p-5 border-2 animate-pop space-y-4 ${
+                      selectedAnswer === currentQuestion.isTrue
+                        ? "bg-emerald-50 border-emerald-400 text-emerald-950"
+                        : "bg-rose-50 border-rose-400 text-rose-950"
+                    }`}
+                  >
+                    <p className="text-xl font-extrabold">
+                      {selectedAnswer === currentQuestion.isTrue
+                        ? "🟢 Bravo ! Bonne réponse !"
+                        : "🔴 Oups ! Ce n'était pas la bonne réponse."}
+                    </p>
+                    <p className="text-base sm:text-lg leading-relaxed">
+                      {currentQuestion.explanation}
+                    </p>
+                    <div className="pt-2">
+                      <button
+                        type="button"
+                        onClick={handleNextQuestion}
+                        className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-lg px-7 py-3.5 rounded-2xl shadow-md transition active:scale-95"
+                      >
+                        {quizIndex < QUIZ_QUESTIONS.length - 1
+                          ? "Question suivante ➡️"
+                          : "Voir mon résultat 🏆"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="bg-emerald-50 border-2 border-emerald-300 rounded-3xl p-6 sm:p-8 text-center space-y-5 animate-pop">
+                <div className="text-5xl">🎉🐔🏆</div>
+                <h4 className="text-2xl sm:text-3xl font-bold text-emerald-950">
+                  Félicitations ! Tu connais l'histoire sur le bout des doigts !
+                </h4>
+                <p className="text-xl text-emerald-900 font-bold">
+                  Ton score : {score} sur {QUIZ_QUESTIONS.length}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleRestartQuiz}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg px-7 py-3.5 rounded-2xl shadow-md transition active:scale-95"
+                >
+                  🔄 Rejouer le quiz
+                </button>
+              </div>
+            )}
+          </section>
+        </div>
+      );
+    }
+
+    /* =========================================================================
+       COMPOSANT ONGLET 2 : QU'EST-CE QU'UNE PHRASE SIMPLE ?
+       ========================================================================= */
+
+    function TabPhraseSimple({ onEarnStar }) {
+      // État pour la démonstration modélisée au tableau (Étape 0, 1, 2)
+      const [modelStep, setModelStep] = useState(0);
+
+      // États pour l'atelier interactif d'enrichissement
+      const [sentenceIndex, setSentenceIndex] = useState(0);
+      const [activeSubStep, setActiveSubStep] = useState(1); // 1 = adjectif, 2 = complément
+      const [selectedAdjOption, setSelectedAdjOption] = useState(null);
+      const [adjCompleted, setAdjCompleted] = useState(false);
+      const [selectedCompOption, setSelectedCompOption] = useState(null);
+      const [compCompleted, setCompCompleted] = useState(false);
+      const [showHint, setShowHint] = useState(false);
+      const [workshopCompleted, setWorkshopCompleted] = useState(false);
+
+      const currentItem = SIMPLE_SENTENCES_PRACTICE[sentenceIndex];
+
+      const handleChooseAdj = (option) => {
+        if (adjCompleted) return;
+        setSelectedAdjOption(option);
+        if (option.isCorrect) {
+          setAdjCompleted(true);
+          setShowHint(false);
+        }
+      };
+
+      const handleChooseComp = (option) => {
+        if (compCompleted) return;
+        setSelectedCompOption(option);
+        if (option.isCorrect) {
+          setCompCompleted(true);
+          setShowHint(false);
+        }
+      };
+
+      const handleNextSentence = () => {
+        // Réinitialisation complète des états locaux de la phrase
+        setActiveSubStep(1);
+        setSelectedAdjOption(null);
+        setAdjCompleted(false);
+        setSelectedCompOption(null);
+        setCompCompleted(false);
+        setShowHint(false);
+
+        if (sentenceIndex < SIMPLE_SENTENCES_PRACTICE.length - 1) {
+          setSentenceIndex((prev) => prev + 1);
+        } else {
+          setWorkshopCompleted(true);
+          onEarnStar("phrase-simple");
+        }
+      };
+
+      const handleRestartWorkshop = () => {
+        setSentenceIndex(0);
+        setActiveSubStep(1);
+        setSelectedAdjOption(null);
+        setAdjCompleted(false);
+        setSelectedCompOption(null);
+        setCompCompleted(false);
+        setShowHint(false);
+        setWorkshopCompleted(false);
+      };
+
+      // Construction dynamique de la phrase enrichie en aperçu
+      const buildPreviewSentence = () => {
+        const sentenceWithAdj = adjCompleted && selectedAdjOption
+          ? selectedAdjOption.text
+          : currentItem.baseSentence;
+
+        if (!compCompleted || !selectedCompOption) {
+          return sentenceWithAdj;
+        }
+
+        if (selectedCompOption.position === "start") {
+          const lowerFirst = sentenceWithAdj.charAt(0).toLowerCase() + sentenceWithAdj.slice(1);
+          return `${selectedCompOption.text} ${lowerFirst}`;
+        } else {
+          const withoutDot = sentenceWithAdj.replace(/\.$/, "");
+          return `${withoutDot} ${selectedCompOption.text}.`;
+        }
+      };
+
+      return (
+        <div className="space-y-8 animate-pop">
+          {/* Section 1 : Modélisation — La recette de la phrase « à la Pep » */}
+          <section className="bg-white rounded-3xl shadow-md border-2 border-amber-300 p-5 sm:p-8">
+            <div className="mb-6">
+              <span className="inline-block bg-amber-100 text-amber-900 font-extrabold text-sm px-3.5 py-1.5 rounded-full mb-2">
+                Étape 2 • Modélisation au tableau (10 min)
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                🧑‍🍳 La recette de la phrase « à la Pep »
+              </h2>
+              <p className="text-base sm:text-lg text-slate-700 mt-2 leading-relaxed">
+                Une <strong>phrase simple</strong> trop courte ressemble à un texto ennuyeux. Clique sur les étapes ci-dessous pour la transformer en une phrase digne d'un livre !
+              </p>
+            </div>
+
+            {/* Boutons de contrôle des 3 étapes */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
+              <button
+                type="button"
+                onClick={() => setModelStep(0)}
+                className={`p-4 rounded-2xl font-bold text-left border-2 transition ${
+                  modelStep === 0
+                    ? "bg-slate-800 text-white border-slate-900 shadow-md"
+                    : "bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100"
+                }`}
+              >
+                <div className="text-sm uppercase tracking-wider opacity-80">Départ</div>
+                <div className="text-lg">📱 La phrase texto</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setModelStep(1)}
+                className={`p-4 rounded-2xl font-bold text-left border-2 transition ${
+                  modelStep === 1
+                    ? "bg-amber-500 text-white border-amber-700 shadow-md"
+                    : "bg-amber-50 text-amber-950 border-amber-300 hover:bg-amber-100"
+                }`}
+              >
+                <div className="text-sm uppercase tracking-wider opacity-90">Étape 1</div>
+                <div className="text-lg">✨ + Des adjectifs</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setModelStep(2)}
+                className={`p-4 rounded-2xl font-bold text-left border-2 transition ${
+                  modelStep === 2
+                    ? "bg-emerald-600 text-white border-emerald-800 shadow-md"
+                    : "bg-emerald-50 text-emerald-950 border-emerald-300 hover:bg-emerald-100"
+                }`}
+              >
+                <div className="text-sm uppercase tracking-wider opacity-90">Étape 2</div>
+                <div className="text-lg">🗺️ + Complément de phrase</div>
+              </button>
+            </div>
+
+            {/* Affichage visuel de la transformation */}
+            <div className="bg-amber-50/70 border-2 border-amber-200 rounded-3xl p-5 sm:p-8 space-y-5">
+              {modelStep === 0 && (
+                <div className="animate-pop space-y-3">
+                  <span className="inline-block bg-slate-200 text-slate-800 font-bold text-sm px-3.5 py-1 rounded-full">
+                    Phrase de départ (texto)
+                  </span>
+                  <p className="text-2xl sm:text-3xl font-bold text-slate-800 leading-relaxed">
+                    Les amis font peur aux loups.
+                  </p>
+                  <p className="text-base sm:text-lg text-slate-600">
+                    C'est une phrase correcte (majuscule, verbe <em>font</em>, point), mais on ne sait pas comment sont les amis, comment sont les loups, ni quand ou comment cela arrive !
+                  </p>
+                </div>
+              )}
+
+              {modelStep === 1 && (
+                <div className="animate-pop space-y-3">
+                  <span className="inline-block bg-amber-200 text-amber-950 font-bold text-sm px-3.5 py-1 rounded-full">
+                    Étape 1 — Ajouter des adjectifs (le style de Pep)
+                  </span>
+                  <p className="text-2xl sm:text-3xl font-bold text-slate-900 leading-relaxed">
+                    Les{" "}
+                    <span className="bg-amber-300 text-amber-950 px-2.5 py-0.5 rounded-xl border border-amber-500">
+                      loyaux
+                    </span>{" "}
+                    amis de la ferme font peur aux{" "}
+                    <span className="bg-amber-300 text-amber-950 px-2.5 py-0.5 rounded-xl border border-amber-500">
+                      méchants
+                    </span>{" "}
+                    loups.
+                  </p>
+                  <p className="text-base sm:text-lg text-amber-950">
+                    ✨ Les adjectifs <strong>loyaux</strong> et <strong>méchants</strong> précisent comment sont les personnages !
+                  </p>
+                </div>
+              )}
+
+              {modelStep === 2 && (
+                <div className="animate-pop space-y-4">
+                  <span className="inline-block bg-emerald-200 text-emerald-950 font-bold text-sm px-3.5 py-1 rounded-full">
+                    Étape 2 — Ajouter un complément de phrase (Où ? Quand ? Comment ?)
+                  </span>
+                  <p className="text-2xl sm:text-3xl font-bold text-slate-900 leading-relaxed">
+                    <span className="bg-emerald-200 text-emerald-950 px-2.5 py-0.5 rounded-xl border border-emerald-500">
+                      À la tombée de la nuit
+                    </span>
+                    , les{" "}
+                    <span className="bg-amber-300 text-amber-950 px-2.5 py-0.5 rounded-xl border border-amber-500">
+                      loyaux
+                    </span>{" "}
+                    amis de la ferme font peur aux{" "}
+                    <span className="bg-amber-300 text-amber-950 px-2.5 py-0.5 rounded-xl border border-amber-500">
+                      méchants
+                    </span>{" "}
+                    loups{" "}
+                    <span className="bg-sky-200 text-sky-950 px-2.5 py-0.5 rounded-xl border border-sky-500">
+                      en rugissant comme des lions
+                    </span>
+                    .
+                  </p>
+                  <div className="flex flex-wrap gap-3 pt-2">
+                    <span className="bg-emerald-100 text-emerald-900 border border-emerald-400 font-bold text-sm sm:text-base px-3.5 py-1.5 rounded-xl">
+                      🕒 Quand ? À la tombée de la nuit
+                    </span>
+                    <span className="bg-amber-100 text-amber-900 border border-amber-400 font-bold text-sm sm:text-base px-3.5 py-1.5 rounded-xl">
+                      ✨ Adjectifs : loyaux, méchants
+                    </span>
+                    <span className="bg-sky-100 text-sky-900 border border-sky-400 font-bold text-sm sm:text-base px-3.5 py-1.5 rounded-xl">
+                      🦁 Comment ? en rugissant comme des lions
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+
+          {/* Section 2 : Activité interactive — Embellis les phrases simples ! */}
+          <section className="bg-white rounded-3xl shadow-md border-2 border-emerald-300 p-5 sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+              <div>
+                <span className="inline-block bg-emerald-100 text-emerald-900 font-extrabold text-sm px-3.5 py-1 rounded-full mb-2">
+                  Pratique guidée interactive
+                </span>
+                <h3 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                  🎨 Embellis les phrases simples !
+                </h3>
+              </div>
+              {!workshopCompleted && (
+                <div className="bg-emerald-50 border-2 border-emerald-200 px-4 py-2 rounded-2xl font-bold text-emerald-950 text-base sm:text-lg">
+                  Phrase {sentenceIndex + 1} / {SIMPLE_SENTENCES_PRACTICE.length}
+                </div>
+              )}
+            </div>
+
+            {!workshopCompleted ? (
+              <div className="space-y-6">
+                {/* Tableau d'aperçu en direct */}
+                <div className="bg-slate-900 text-white rounded-3xl p-5 sm:p-7 shadow-inner space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-amber-300 font-bold text-sm uppercase tracking-wider">
+                      Aperçu de ta phrase en construction :
+                    </span>
+                    <div className="flex gap-2">
+                      <span
+                        className={`text-xs sm:text-sm font-bold px-3 py-1 rounded-full ${
+                          adjCompleted ? "bg-amber-400 text-slate-950" : "bg-slate-700 text-slate-300"
+                        }`}
+                      >
+                        1. Adjectifs {adjCompleted ? "✓" : ""}
+                      </span>
+                      <span
+                        className={`text-xs sm:text-sm font-bold px-3 py-1 rounded-full ${
+                          compCompleted ? "bg-emerald-400 text-slate-950" : "bg-slate-700 text-slate-300"
+                        }`}
+                      >
+                        2. Complément {compCompleted ? "✓" : ""}
+                      </span>
+                    </div>
+                  </div>
+                  <p className="text-2xl sm:text-3xl font-display font-bold leading-relaxed break-words">
+                    « {buildPreviewSentence()} »
+                  </p>
+                </div>
+
+                {/* Étape 1 : Choix des adjectifs */}
+                {activeSubStep === 1 && (
+                  <div className="space-y-4 animate-pop">
+                    <h4 className="text-xl font-bold text-amber-900 bg-amber-50 border border-amber-300 px-4 py-3 rounded-2xl">
+                      Étape 1 : Choisis la phrase qui ajoute de bons adjectifs (attention aux accords !) :
+                    </h4>
+
+                    <div className="space-y-3">
+                      {currentItem.adjOptions.map((opt) => {
+                        const isPicked = selectedAdjOption && selectedAdjOption.id === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => handleChooseAdj(opt)}
+                            className={`w-full text-left p-4 sm:p-5 rounded-2xl border-2 font-bold text-lg sm:text-xl transition flex items-center justify-between gap-4 ${
+                              isPicked
+                                ? opt.isCorrect
+                                  ? "bg-emerald-100 border-emerald-500 text-emerald-950"
+                                  : "bg-rose-100 border-rose-500 text-rose-950"
+                                : "bg-white hover:bg-amber-50 border-slate-200 text-slate-800"
+                            }`}
+                          >
+                            <span className="break-words">{opt.text}</span>
+                            {isPicked && (
+                              <span className="shrink-0 text-2xl">
+                                {opt.isCorrect ? "🟢" : "🔴"}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {selectedAdjOption && (
+                      <div
+                        className={`p-4 sm:p-5 rounded-2xl border-2 text-base sm:text-lg font-semibold animate-pop ${
+                          selectedAdjOption.isCorrect
+                            ? "bg-emerald-50 border-emerald-400 text-emerald-950"
+                            : "bg-rose-50 border-rose-400 text-rose-950"
+                        }`}
+                      >
+                        {selectedAdjOption.isCorrect ? "🟢 " : "🔴 "}
+                        {selectedAdjOption.feedback}
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                      {!adjCompleted && (
+                        <button
+                          type="button"
+                          onClick={() => setShowHint((prev) => !prev)}
+                          className="bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-400 font-bold text-base sm:text-lg px-5 py-3 rounded-2xl"
+                        >
+                          🟡 {showHint ? "Masquer l'indice" : "Indice pour les adjectifs"}
+                        </button>
+                      )}
+
+                      {adjCompleted && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveSubStep(2);
+                            setShowHint(false);
+                          }}
+                          className="bg-amber-500 hover:bg-amber-600 text-white font-bold text-lg px-7 py-3.5 rounded-2xl shadow-md transition active:scale-95"
+                        >
+                          Passer à l'étape 2 : Le complément de phrase ➡️
+                        </button>
+                      )}
+                    </div>
+
+                    {showHint && !adjCompleted && (
+                      <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 text-amber-950 text-base sm:text-lg">
+                        🟡 <strong>Indice :</strong> {currentItem.hintAdj}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Étape 2 : Choix du complément de phrase */}
+                {activeSubStep === 2 && (
+                  <div className="space-y-4 animate-pop">
+                    <h4 className="text-xl font-bold text-emerald-900 bg-emerald-50 border border-emerald-300 px-4 py-3 rounded-2xl">
+                      Étape 2 : Choisis un complément de phrase qui indique OÙ, QUAND ou COMMENT :
+                    </h4>
+
+                    <div className="space-y-3">
+                      {currentItem.compOptions.map((opt) => {
+                        const isPicked = selectedCompOption && selectedCompOption.id === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => handleChooseComp(opt)}
+                            className={`w-full text-left p-4 sm:p-5 rounded-2xl border-2 font-bold text-lg sm:text-xl transition flex flex-wrap items-center justify-between gap-3 ${
+                              isPicked
+                                ? opt.isCorrect
+                                  ? "bg-emerald-100 border-emerald-500 text-emerald-950"
+                                  : "bg-rose-100 border-rose-500 text-rose-950"
+                                : "bg-white hover:bg-emerald-50 border-slate-200 text-slate-800"
+                            }`}
+                          >
+                            <span className="break-words">« {opt.text} »</span>
+                            <span className="text-sm font-extrabold bg-slate-100 text-slate-700 px-3 py-1 rounded-xl">
+                              {opt.category} {isPicked ? (opt.isCorrect ? "🟢" : "🔴") : ""}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {selectedCompOption && (
+                      <div
+                        className={`p-4 sm:p-5 rounded-2xl border-2 text-base sm:text-lg font-semibold animate-pop ${
+                          selectedCompOption.isCorrect
+                            ? "bg-emerald-50 border-emerald-400 text-emerald-950"
+                            : "bg-rose-50 border-rose-400 text-rose-950"
+                        }`}
+                      >
+                        {selectedCompOption.isCorrect ? "🟢 " : "🔴 "}
+                        {selectedCompOption.feedback}
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                      {!compCompleted && (
+                        <button
+                          type="button"
+                          onClick={() => setShowHint((prev) => !prev)}
+                          className="bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-400 font-bold text-base sm:text-lg px-5 py-3 rounded-2xl"
+                        >
+                          🟡 {showHint ? "Masquer l'indice" : "Indice pour le complément"}
+                        </button>
+                      )}
+
+                      {compCompleted && (
+                        <button
+                          type="button"
+                          onClick={handleNextSentence}
+                          className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg px-7 py-3.5 rounded-2xl shadow-md transition active:scale-95"
+                        >
+                          {sentenceIndex < SIMPLE_SENTENCES_PRACTICE.length - 1
+                            ? "Phrase suivante ➡️"
+                            : "Terminer l'atelier 🏆"}
+                        </button>
+                      )}
+                    </div>
+
+                    {showHint && !compCompleted && (
+                      <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 text-amber-950 text-base sm:text-lg">
+                        🟡 <strong>Indice :</strong> {currentItem.hintComp}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="bg-amber-50 border-2 border-amber-300 rounded-3xl p-6 sm:p-8 text-center space-y-5 animate-pop">
+                <div className="text-5xl">✨📚🌟</div>
+                <h4 className="text-2xl sm:text-3xl font-bold text-amber-950">
+                  Bravo ! Tu maîtrises la recette de la phrase « à la Pep » !
+                </h4>
+                <p className="text-lg sm:text-xl text-slate-800 max-w-2xl mx-auto">
+                  Tu sais maintenant enrichir une phrase simple avec des <strong>adjectifs expressifs</strong> et des <strong>compléments de phrase</strong> (Où ? Quand ? Comment ?).
+                </p>
+                <button
+                  type="button"
+                  onClick={handleRestartWorkshop}
+                  className="bg-amber-500 hover:bg-amber-600 text-white font-bold text-lg px-7 py-3.5 rounded-2xl shadow-md transition active:scale-95"
+                >
+                  🔄 Recommencer l'entraînement
+                </button>
+              </div>
+            )}
+          </section>
+        </div>
+      );
+    }
+
+    /* =========================================================================
+       COMPOSANT ONGLET 3 : LES MISSIONS D'ÉCRITURE
+       ========================================================================= */
+
+    function TabMissions({ onEarnStar }) {
+      const [selectedIdeaId, setSelectedIdeaId] = useState(MISSION_A_IDEAS[0].id);
+      const [showModels, setShowModels] = useState(false);
+      const [showCriteriaGrid, setShowCriteriaGrid] = useState(true);
+      const [studentText, setStudentText] = useState("");
+      const [checkedCriteria, setCheckedCriteria] = useState({
+        c1: false,
+        c2: false,
+        c3: false,
+        c4: false,
+        c5: false
+      });
+      const [submittedSuccess, setSubmittedSuccess] = useState(false);
+
+      const toggleCriterion = (id) => {
+        setCheckedCriteria((prev) => ({
+          ...prev,
+          [id]: !prev[id]
+        }));
+      };
+
+      const insertWordInText = (word) => {
+        setStudentText((prev) => {
+          const needsSpace = prev.length > 0 && !prev.endsWith(" ") && !prev.endsWith("\n");
+          return prev + (needsSpace ? " " : "") + word;
+        });
+      };
+
+      // Analyse automatique légère pour accompagner l'élève sur les critères clés
+      const textStats = useMemo(() => {
+        const trimmed = studentText.trim();
+        if (!trimmed) {
+          return {
+            sentenceCount: 0,
+            isLengthValid: false,
+            hasExclamation: false,
+            pepWordsFound: [],
+            compMarkersFound: 0
+          };
+        }
+        const sentences = trimmed.split(/[.!]+/).filter((s) => s.trim().length > 2);
+        const sentenceCount = sentences.length;
+        const isLengthValid = sentenceCount >= 4 && sentenceCount <= 6;
+        const hasExclamation = trimmed.includes("!");
+        const pepList = [
+          "merveilleux",
+          "merveilleuse",
+          "fabuleux",
+          "fabuleuse",
+          "magnifique",
+          "excellent",
+          "excellente",
+          "formidable",
+          "extraordinaire",
+          "loyaux",
+          "loyal",
+          "courageux",
+          "méchants",
+          "énorme",
+          "terrible",
+          "gentille"
+        ];
+        const compMarkers = [
+          "dans ",
+          "à la ",
+          "au ",
+          "aux ",
+          "sous ",
+          "derrière ",
+          "devant ",
+          "sans ",
+          "avec ",
+          "toute la ",
+          "tous les ",
+          "soudain",
+          "près ",
+          "pendant "
+        ];
+        const lower = trimmed.toLowerCase();
+        const pepWordsFound = pepList.filter((w) => lower.includes(w));
+        const compMarkersFound = compMarkers.filter((m) => lower.includes(m)).length;
+        return {
+          sentenceCount,
+          isLengthValid,
+          hasExclamation,
+          pepWordsFound,
+          compMarkersFound
+        };
+      }, [studentText]);
+
+      const allChecked =
+        checkedCriteria.c1 &&
+        checkedCriteria.c2 &&
+        checkedCriteria.c3 &&
+        checkedCriteria.c4 &&
+        checkedCriteria.c5;
+
+      const handleValidateMission = () => {
+        setSubmittedSuccess(true);
+        onEarnStar("missions");
+      };
+
+      const currentModel = MODEL_TEXTS.A;
+      const activeIdea = MISSION_A_IDEAS.find((item) => item.id === selectedIdeaId) || MISSION_A_IDEAS[0];
+
+      return (
+        <div className="space-y-8 animate-pop">
+          {/* En-tête de la Mission A */}
+          <section className="bg-white rounded-3xl shadow-md border-2 border-indigo-200 p-5 sm:p-8">
+            <span className="inline-block bg-indigo-100 text-indigo-900 font-extrabold text-sm px-3.5 py-1.5 rounded-full mb-2">
+              Étape 3 • Mission d'écriture (25-30 min)
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
+              ✍️ Ta mission d'écriture (4 à 6 phrases complètes)
+            </h2>
+            <p className="text-base sm:text-lg text-slate-700 mb-6">
+              Rédige un court texte de <strong>4 à 6 phrases complètes</strong> en t'assurant que chaque phrase contient un <strong>sujet</strong>, un <strong>prédicat</strong> et un <strong>complément de phrase</strong>, ainsi qu'au moins une <strong>phrase exclamative (!)</strong>.
+            </p>
+
+            {/* Carte unique de la Mission A */}
+            <div className="bg-amber-50 border-3 border-amber-500 rounded-3xl p-5 sm:p-7 shadow-sm mb-6 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="bg-amber-500 text-white font-display font-bold text-base px-4 py-1.5 rounded-full">
+                  Mission A • Page 18 de l'album
+                </span>
+                <span className="text-amber-900 font-extrabold text-sm sm:text-base">
+                  🎯 Objectif : 4 à 6 phrases complètes
+                </span>
+              </div>
+              <h3 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                🐮🐴 Le plan secret des animaux
+              </h3>
+              <p className="text-base sm:text-lg text-slate-800 leading-relaxed">
+                À la page 18, l'auteur écrit que les merveilleux et bons vieux amis de Pep ont une idée formidable pour la sauver, mais on entend seulement <strong>« GRRRR! »</strong> à la page 19. Raconte exactement ce que les amis de Pep (les vaches, le cheval, le cochon, etc.) ont réellement fait pour effrayer les loups et sauver Pep !
+              </p>
+            </div>
+
+            {/* Deux gros boutons d'aide */}
+            <div className="flex flex-wrap gap-4 pt-2 border-t-2 border-slate-100">
+              <button
+                type="button"
+                onClick={() => setShowModels((prev) => !prev)}
+                className={`px-6 py-4 rounded-2xl font-bold text-base sm:text-lg border-2 shadow-sm transition active:scale-95 flex items-center gap-2.5 ${
+                  showModels
+                    ? "bg-indigo-600 text-white border-indigo-700"
+                    : "bg-indigo-50 hover:bg-indigo-100 text-indigo-950 border-indigo-300"
+                }`}
+              >
+                <span>📖</span>
+                {showModels
+                  ? "Masquer l'exemple de texte modèle"
+                  : "Voir un exemple de texte modèle"}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowCriteriaGrid((prev) => !prev)}
+                className={`px-6 py-4 rounded-2xl font-bold text-base sm:text-lg border-2 shadow-sm transition active:scale-95 flex items-center gap-2.5 ${
+                  showCriteriaGrid
+                    ? "bg-emerald-600 text-white border-emerald-700"
+                    : "bg-emerald-50 hover:bg-emerald-100 text-emerald-950 border-emerald-300"
+                }`}
+              >
+                <span>📋</span>
+                {showCriteriaGrid
+                  ? "Masquer la grille des contraintes"
+                  : "Afficher les contraintes d'écriture (Grille)"}
+              </button>
+            </div>
+          </section>
+
+          {/* Nouvelle section : Banque d'idées de ce que les animaux ont réellement fait */}
+          <section className="bg-white rounded-3xl shadow-md border-2 border-amber-300 p-5 sm:p-8 space-y-5">
+            <div>
+              <span className="inline-block bg-amber-100 text-amber-900 font-extrabold text-sm px-3.5 py-1 rounded-full mb-2">
+                Inspiration pour la Mission A
+              </span>
+              <h3 className="text-2xl font-bold text-slate-900">
+                💡 Qu'ont réellement fait les animaux pour faire fuir les loups ?
+              </h3>
+              <p className="text-base sm:text-lg text-slate-700 mt-1">
+                Choisis l'une de ces 4 idées de plan secret (ou invente la tienne !) pour raconter la scène du « GRRRR ! » :
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {MISSION_A_IDEAS.map((idea) => {
+                const isSelected = idea.id === selectedIdeaId;
+                return (
+                  <button
+                    key={idea.id}
+                    type="button"
+                    onClick={() => setSelectedIdeaId(idea.id)}
+                    className={`text-left p-5 rounded-2xl border-2 transition flex flex-col justify-between gap-3 ${
+                      isSelected
+                        ? "bg-amber-50 border-amber-500 ring-2 ring-amber-200 shadow-sm"
+                        : "bg-slate-50 hover:bg-amber-50/60 border-slate-200"
+                    }`}
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100/80 px-3 py-1 rounded-full">
+                          {idea.badge}
+                        </span>
+                        {isSelected && (
+                          <span className="text-xs sm:text-sm font-extrabold text-amber-900 bg-amber-300 px-3 py-1 rounded-full">
+                            ✓ Sélectionnée
+                          </span>
+                        )}
+                      </div>
+                      <h4 className="text-lg sm:text-xl font-bold text-slate-900">
+                        {idea.title}
+                      </h4>
+                      <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+                        {idea.summary}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Encadré de l'idée sélectionnée avec les 4 débuts de texte suggérés */}
+            <div className="bg-amber-50/90 border-2 border-amber-300 rounded-2xl p-4 sm:p-6 space-y-4">
+              <div>
+                <span className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-800 block">
+                  Idée sélectionnée • Débuts de texte suggérés ({activeIdea.starters.length} choix) :
+                </span>
+                <p className="text-sm sm:text-base text-slate-700 mt-1">
+                  Choisis l'un de ces 4 débuts de texte (avec complément de phrase, sujet, prédicat et adjectifs) pour démarrer ton écriture :
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                {activeIdea.starters.map((starterText, idx) => (
+                  <div
+                    key={idx}
+                    className="bg-white border border-amber-200 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
+                  >
+                    <div className="flex items-start gap-3">
+                      <span className="shrink-0 bg-amber-100 text-amber-900 font-extrabold text-xs sm:text-sm px-2.5 py-1 rounded-xl mt-0.5">
+                        Choix {idx + 1}
+                      </span>
+                      <p className="text-base sm:text-lg font-bold text-slate-900 leading-snug break-words">
+                        « {starterText} »
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => insertWordInText(starterText)}
+                      className="self-start sm:self-center shrink-0 bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm sm:text-base px-4 py-2.5 rounded-xl shadow-xs transition active:scale-95"
+                    >
+                      ✍️ Utiliser ce début
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Panneau dépliable : Exemple de texte modèle pour la Mission A */}
+          {showModels && (
+            <section className="bg-indigo-50 rounded-3xl shadow-md border-2 border-indigo-300 p-5 sm:p-8 animate-pop space-y-5">
+              <div>
+                <h3 className="text-2xl font-bold text-indigo-950">
+                  {currentModel.title}
+                </h3>
+              </div>
+
+              <p className="text-base sm:text-lg text-indigo-900 font-semibold">
+                {currentModel.intro}
+              </p>
+
+              <div className="space-y-3">
+                {currentModel.sentences.map((s, index) => (
+                  <div
+                    key={index}
+                    className="bg-white rounded-2xl p-4 sm:p-5 border border-indigo-200 shadow-sm space-y-2"
+                  >
+                    <p className="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed break-words">
+                      <span className="text-indigo-600 mr-2">Phrase {index + 1} :</span>
+                      {s.text}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {s.tags.map((tag, tIdx) => (
+                        <span
+                          key={tIdx}
+                          className="bg-amber-100 text-amber-950 border border-amber-300 text-xs sm:text-sm font-bold px-3 py-1 rounded-xl"
+                        >
+                          ✨ {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Panneau : Contraintes d'écriture (Grille d'autoévaluation pour l'élève) */}
+          {showCriteriaGrid && (
+            <section className="bg-white rounded-3xl shadow-md border-2 border-emerald-300 p-5 sm:p-8 animate-pop">
+              <h3 className="text-2xl font-bold text-slate-900 mb-2">
+                📋 Contraintes d'écriture (Grille d'autoévaluation)
+              </h3>
+              <p className="text-base sm:text-lg text-slate-700 mb-5">
+                Pour réussir ta mission, vérifie attentivement ces <strong>5 éléments</strong> dans ton texte et coche chaque case :
+              </p>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-emerald-100 text-emerald-950 border-b-2 border-emerald-300">
+                      <th className="p-4 rounded-tl-2xl font-display font-bold text-base sm:text-lg">
+                        Critère de structure et d'enrichissement
+                      </th>
+                      <th className="p-4 font-display font-bold text-base sm:text-lg">
+                        Exemple pour t'aider
+                      </th>
+                      <th className="p-4 rounded-tr-2xl font-display font-bold text-base sm:text-lg text-center">
+                        Vérifié ?
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-emerald-100">
+                    {WRITING_CRITERIA.map((crit) => {
+                      const isChecked = checkedCriteria[crit.id];
+                      return (
+                        <tr
+                          key={crit.id}
+                          onClick={() => toggleCriterion(crit.id)}
+                          className={`cursor-pointer transition ${
+                            isChecked ? "bg-emerald-50/90" : "hover:bg-slate-50"
+                          }`}
+                        >
+                          <td className="p-4 align-top">
+                            <p className="font-bold text-base sm:text-lg text-slate-900">
+                              {crit.title}
+                            </p>
+                            <p className="text-sm sm:text-base text-slate-600 mt-0.5">
+                              {crit.description}
+                            </p>
+                          </td>
+                          <td className="p-4 align-top">
+                            <span className="inline-block bg-amber-50 border border-amber-200 text-amber-950 italic text-sm sm:text-base px-3 py-1.5 rounded-xl">
+                              {crit.example}
+                            </span>
+                          </td>
+                          <td className="p-4 align-middle text-center">
+                            <button
+                              type="button"
+                              aria-label={`Cocher ${crit.title}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleCriterion(crit.id);
+                              }}
+                              className={`w-12 h-12 rounded-2xl border-2 font-bold text-2xl inline-flex items-center justify-center transition ${
+                                isChecked
+                                  ? "bg-emerald-500 border-emerald-700 text-white shadow-sm scale-105"
+                                  : "bg-white border-slate-300 text-slate-400 hover:border-emerald-400"
+                              }`}
+                            >
+                              {isChecked ? "✓" : ""}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {/* Zone d'écriture interactive + Rappel Sujet / Prédicat / Complément */}
+          <section className="bg-white rounded-3xl shadow-md border-2 border-amber-300 p-5 sm:p-8 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className="text-2xl font-bold text-slate-900">
+                📝 Ton cahier d'écriture (Mission A : Le plan secret des animaux)
+              </h3>
+              <span className="bg-amber-100 text-amber-950 font-bold text-sm sm:text-base px-4 py-1.5 rounded-full">
+                Consigne stricte : 4 à 6 phrases complètes
+              </span>
+            </div>
+
+            {/* Rappel visuel de la recette syntaxique (Sujet + Prédicat + Complément de phrase) */}
+            <div className="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 space-y-2">
+              <p className="font-bold text-base sm:text-lg text-sky-950">
+                🧩 Rappel : Les 3 morceaux de ta phrase enrichie
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-sm sm:text-base">
+                <div className="bg-white border border-sky-200 rounded-xl p-3">
+                  <span className="font-extrabold text-sky-800 block">1. Sujet (De qui on parle ?)</span>
+                  <span className="text-slate-700">Ex. : <em>Les loyaux amis de Pep</em></span>
+                </div>
+                <div className="bg-white border border-amber-200 rounded-xl p-3">
+                  <span className="font-extrabold text-amber-800 block">2. Prédicat (Ce qu'on en dit + verbe)</span>
+                  <span className="text-slate-700">Ex. : <em>préparent un plan formidable</em></span>
+                </div>
+                <div className="bg-white border border-emerald-200 rounded-xl p-3">
+                  <span className="font-extrabold text-emerald-800 block">3. Complément de phrase (Où ? Quand ? Comment ?)</span>
+                  <span className="text-slate-700">Ex. : <em>dans l'étable sombre.</em></span>
+                </div>
+              </div>
+            </div>
+
+            {/* Boîte à mots cliquable */}
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2.5">
+              <p className="text-sm sm:text-base font-bold text-amber-950">
+                💡 Boîte à mots (clique sur un mot ou un début de phrase pour l'insérer dans ton texte) :
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  "merveilleux",
+                  "fabuleux",
+                  "magnifique",
+                  "excellent",
+                  "formidable",
+                  "Dans l'étable sombre,",
+                  "Derrière les grands buissons,",
+                  "À la tombée de la nuit,",
+                  "Sans faire de bruit,",
+                  "Quelle idée formidable !",
+                  "Quel plan extraordinaire !"
+                ].map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => insertWordInText(chip)}
+                    className="bg-white hover:bg-amber-200 text-slate-800 border border-amber-300 font-semibold text-sm sm:text-base px-3 py-1.5 rounded-xl shadow-xs transition active:scale-95"
+                  >
+                    + {chip}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <textarea
+              rows={6}
+              value={studentText}
+              onChange={(e) => {
+                setStudentText(e.target.value);
+                setSubmittedSuccess(false);
+              }}
+              placeholder="Écris ici ton texte de 4 à 6 phrases pour raconter le plan secret des amis de Pep (avec sujet, prédicat, complément de phrase et une phrase exclamative !)..."
+              className="w-full rounded-2xl border-2 border-slate-300 focus:border-amber-500 focus:ring-4 focus:ring-amber-200 p-4 sm:p-5 text-lg sm:text-xl leading-relaxed text-slate-900 outline-none"
+            />
+
+            {/* Compteurs de vérification en temps réel */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div
+                className={`border-2 rounded-2xl p-3 text-center ${
+                  textStats.isLengthValid
+                    ? "bg-emerald-50 border-emerald-400"
+                    : "bg-slate-50 border-slate-200"
+                }`}
+              >
+                <div className="text-xs sm:text-sm font-bold text-slate-600">
+                  Longueur (4 à 6 phrases)
+                </div>
+                <div
+                  className={`text-xl font-extrabold ${
+                    textStats.isLengthValid ? "text-emerald-700" : "text-slate-900"
+                  }`}
+                >
+                  {textStats.sentenceCount} / 4 à 6 {textStats.isLengthValid ? "✓" : ""}
+                </div>
+              </div>
+
+              <div className="bg-sky-50/70 border-2 border-sky-200 rounded-2xl p-3 text-center">
+                <div className="text-xs sm:text-sm font-bold text-sky-900">
+                  Sujet + Prédicat
+                </div>
+                <div className="text-base sm:text-lg font-extrabold text-sky-800 mt-0.5">
+                  Qui ? + Fait quoi ?
+                </div>
+              </div>
+
+              <div className="bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-3 text-center">
+                <div className="text-xs sm:text-sm font-bold text-amber-900">
+                  Compléments & Mots de Pep
+                </div>
+                <div className="text-base sm:text-lg font-extrabold text-amber-800 mt-0.5">
+                  {textStats.compMarkersFound} CP • {textStats.pepWordsFound.length} adj.
+                </div>
+              </div>
+
+              <div
+                className={`border-2 rounded-2xl p-3 text-center ${
+                  textStats.hasExclamation
+                    ? "bg-emerald-50 border-emerald-400"
+                    : "bg-slate-50 border-slate-200"
+                }`}
+              >
+                <div className="text-xs sm:text-sm font-bold text-slate-600">
+                  Phrase exclamative (!)
+                </div>
+                <div
+                  className={`text-xl font-extrabold ${
+                    textStats.hasExclamation ? "text-emerald-700" : "text-slate-700"
+                  }`}
+                >
+                  {textStats.hasExclamation ? "Oui ✓" : "À ajouter (!)"}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+              <button
+                type="button"
+                onClick={() => setStudentText("")}
+                className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-base px-5 py-3 rounded-2xl transition"
+              >
+                Effacer le texte
+              </button>
+
+              <button
+                type="button"
+                onClick={handleValidateMission}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg sm:text-xl px-8 py-4 rounded-2xl shadow-md transition active:scale-95"
+              >
+                🌟 Valider ma mission d'écriture !
+              </button>
+            </div>
+
+            {submittedSuccess && (
+              <div className="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-5 text-emerald-950 animate-pop space-y-2">
+                <p className="text-xl font-extrabold">
+                  🟢 Bravo ! Ton texte est prêt à être partagé avec la classe !
+                </p>
+                {!textStats.isLengthValid && (
+                  <p className="text-base font-semibold text-rose-800">
+                    ⚠️ Attention à la longueur : ton texte compte actuellement {textStats.sentenceCount} phrase(s). Assure-toi d'avoir entre 4 et 6 phrases complètes !
+                  </p>
+                )}
+                {!allChecked && (
+                  <p className="text-base font-semibold text-amber-900">
+                    🟡 Petit rappel : N'oublie pas de cocher les 5 cases de la grille d'autoévaluation ci-dessus pour confirmer la présence du sujet, du prédicat, des compléments de phrase, de la phrase exclamative (!) et des 4 à 6 phrases !
+                  </p>
+                )}
+              </div>
+            )}
+          </section>
+        </div>
+      );
+    }
+
+    /* =========================================================================
+       COMPOSANT ONGLET 4 : DES DRÔLES DE TEXTOS !
+       ========================================================================= */
+
+    function TabTextos({ onEarnStar }) {
+      const [textoIndex, setTextoIndex] = useState(0);
+      const [repairStage, setRepairStage] = useState(1); // 1 = Orthographe/Ponctuation, 2 = Adjectifs, 3 = Complément
+      const [selectedStep1, setSelectedStep1] = useState(null);
+      const [step1Done, setStep1Done] = useState(false);
+      const [selectedStep2, setSelectedStep2] = useState(null);
+      const [step2Done, setStep2Done] = useState(false);
+      const [selectedStep3, setSelectedStep3] = useState(null);
+      const [step3Done, setStep3Done] = useState(false);
+      const [showHint, setShowHint] = useState(false);
+      const [allCompleted, setAllCompleted] = useState(false);
+
+      const currentTexto = WOLF_TEXTOS[textoIndex];
+
+      const handlePickStep1 = (opt) => {
+        if (step1Done) return;
+        setSelectedStep1(opt);
+        if (opt.isCorrect) {
+          setStep1Done(true);
+          setShowHint(false);
+        }
+      };
+
+      const handlePickStep2 = (opt) => {
+        if (step2Done) return;
+        setSelectedStep2(opt);
+        if (opt.isCorrect) {
+          setStep2Done(true);
+          setShowHint(false);
+        }
+      };
+
+      const handlePickStep3 = (opt) => {
+        if (step3Done) return;
+        setSelectedStep3(opt);
+        if (opt.isCorrect) {
+          setStep3Done(true);
+          setShowHint(false);
+        }
+      };
+
+      const handleNextTexto = () => {
+        // Réinitialisation complète de tous les états locaux du texto
+        setRepairStage(1);
+        setSelectedStep1(null);
+        setStep1Done(false);
+        setSelectedStep2(null);
+        setStep2Done(false);
+        setSelectedStep3(null);
+        setStep3Done(false);
+        setShowHint(false);
+
+        if (textoIndex < WOLF_TEXTOS.length - 1) {
+          setTextoIndex((prev) => prev + 1);
+        } else {
+          setAllCompleted(true);
+          onEarnStar("textos");
+        }
+      };
+
+      const handleRestartTextos = () => {
+        setTextoIndex(0);
+        setRepairStage(1);
+        setSelectedStep1(null);
+        setStep1Done(false);
+        setSelectedStep2(null);
+        setStep2Done(false);
+        setSelectedStep3(null);
+        setStep3Done(false);
+        setShowHint(false);
+        setAllCompleted(false);
+      };
+
+      const currentLiveMessage = useMemo(() => {
+        if (step3Done && selectedStep3) return selectedStep3.text;
+        if (step2Done && selectedStep2) return selectedStep2.text;
+        if (step1Done && selectedStep1) return selectedStep1.text;
+        return currentTexto.rawText;
+      }, [step1Done, selectedStep1, step2Done, selectedStep2, step3Done, selectedStep3, currentTexto]);
+
+      return (
+        <div className="space-y-8 animate-pop">
+          {/* Introduction de la variante rapide */}
+          <section className="bg-white rounded-3xl shadow-md border-2 border-rose-200 p-5 sm:p-8">
+            <span className="inline-block bg-rose-100 text-rose-900 font-extrabold text-sm px-3.5 py-1.5 rounded-full mb-2">
+              Défi express • « Répare les textos des loups »
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
+              🐺📱 Des drôles de textos !
+            </h2>
+            <p className="text-base sm:text-lg text-slate-700 leading-relaxed">
+              Les loups ne savent pas bien écrire et envoient des messages tout croches à Pep pour l'attirer ! Aide Pep à <strong>corriger la ponctuation et l'orthographe</strong>, puis à <strong>enrichir chaque texto</strong> avec des adjectifs et un complément de phrase.
+            </p>
+
+            {/* Aperçu des 3 textos originaux des loups */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+              {WOLF_TEXTOS.map((t, idx) => {
+                const isCurrent = !allCompleted && idx === textoIndex;
+                const isPast = allCompleted || idx < textoIndex;
+                return (
+                  <div
+                    key={t.id}
+                    className={`rounded-2xl p-4 border-2 transition ${
+                      isCurrent
+                        ? "bg-amber-50 border-amber-500 shadow-sm"
+                        : isPast
+                        ? "bg-emerald-50 border-emerald-300"
+                        : "bg-slate-50 border-slate-200 opacity-80"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider mb-1.5">
+                      <span className="text-slate-600">Texto #{t.id}</span>
+                      <span>
+                        {isPast ? "🟢 Réparé" : isCurrent ? "✏️ En cours" : "⏳ À venir"}
+                      </span>
+                    </div>
+                    <p className="font-mono text-base sm:text-lg font-bold text-slate-800 bg-white px-3 py-2 rounded-xl border border-slate-200 break-words">
+                      « {t.rawText} »
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Atelier de réparation sur téléphone géant */}
+          {!allCompleted ? (
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Colonne gauche : Écran de la machine à se faire des amis */}
+              <div className="lg:col-span-5 bg-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-xl border-4 border-slate-700 space-y-5">
+                <div className="flex items-center justify-between border-b border-slate-700 pb-3">
+                  <div className="flex items-center gap-2">
+                    <span className="text-2xl">📱</span>
+                    <div>
+                      <div className="font-display font-bold text-base text-amber-300">
+                        Machine à se faire des amis
+                      </div>
+                      <div className="text-xs text-slate-400">
+                        Expéditeur : Nouveaux Amis (Loups 🐺)
+                      </div>
+                    </div>
+                  </div>
+                  <span className="bg-slate-800 text-amber-300 font-bold text-xs px-3 py-1 rounded-full">
+                    {textoIndex + 1} / {WOLF_TEXTOS.length}
+                  </span>
+                </div>
+
+                {/* Message original tout croche */}
+                <div className="space-y-1.5">
+                  <span className="text-xs font-bold uppercase text-rose-300">
+                    ❌ Message reçu (tout croche) :
+                  </span>
+                  <div className="bg-slate-800 border border-rose-500/40 rounded-2xl rounded-tl-none p-4 font-mono text-lg text-rose-200 break-words">
+                    {currentTexto.rawText}
+                  </div>
+                </div>
+
+                {/* Message transformé en direct */}
+                <div className="space-y-1.5">
+                  <span className="text-xs font-bold uppercase text-emerald-300">
+                    ✨ Message réparé et enrichi :
+                  </span>
+                  <div
+                    className={`rounded-2xl rounded-tr-none p-4 sm:p-5 text-lg sm:text-xl font-bold leading-relaxed break-words transition ${
+                      step3Done
+                        ? "bg-emerald-500 text-white shadow-lg"
+                        : step2Done
+                        ? "bg-amber-400 text-slate-950"
+                        : step1Done
+                        ? "bg-sky-500 text-white"
+                        : "bg-slate-800 text-slate-300 border border-slate-700"
+                    }`}
+                  >
+                    {currentLiveMessage}
+                  </div>
+                </div>
+
+                {/* Progression des 3 étapes */}
+                <div className="grid grid-cols-3 gap-2 pt-2">
+                  <div
+                    className={`p-2.5 rounded-xl text-center text-xs sm:text-sm font-bold ${
+                      step1Done ? "bg-sky-600 text-white" : "bg-slate-800 text-slate-400"
+                    }`}
+                  >
+                    1. Ponctuation {step1Done ? "✓" : ""}
+                  </div>
+                  <div
+                    className={`p-2.5 rounded-xl text-center text-xs sm:text-sm font-bold ${
+                      step2Done ? "bg-amber-500 text-slate-950" : "bg-slate-800 text-slate-400"
+                    }`}
+                  >
+                    2. Adjectifs {step2Done ? "✓" : ""}
+                  </div>
+                  <div
+                    className={`p-2.5 rounded-xl text-center text-xs sm:text-sm font-bold ${
+                      step3Done ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-400"
+                    }`}
+                  >
+                    3. Complément {step3Done ? "✓" : ""}
+                  </div>
+                </div>
+              </div>
+
+              {/* Colonne droite : Étapes interactives */}
+              <div className="lg:col-span-7 bg-white rounded-3xl shadow-md border-2 border-sky-200 p-5 sm:p-7 space-y-5">
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-base sm:text-lg font-bold text-slate-800">
+                  {currentTexto.wolfContext}
+                </div>
+
+                {/* ÉTAPE 1 : Orthographe & Ponctuation */}
+                {repairStage === 1 && (
+                  <div className="space-y-4 animate-pop">
+                    <h3 className="text-xl font-bold text-sky-950 bg-sky-50 border border-sky-300 px-4 py-3 rounded-2xl">
+                      Étape 1 : Répare l'orthographe et la ponctuation de ce texto :
+                    </h3>
+
+                    <div className="space-y-3">
+                      {currentTexto.step1Options.map((opt) => {
+                        const isPicked = selectedStep1 && selectedStep1.id === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => handlePickStep1(opt)}
+                            className={`w-full text-left p-4 sm:p-5 rounded-2xl border-2 font-bold text-lg sm:text-xl transition flex items-center justify-between gap-3 ${
+                              isPicked
+                                ? opt.isCorrect
+                                  ? "bg-emerald-100 border-emerald-500 text-emerald-950"
+                                  : "bg-rose-100 border-rose-500 text-rose-950"
+                                : "bg-white hover:bg-sky-50 border-slate-200 text-slate-800"
+                            }`}
+                          >
+                            <span className="break-words">{opt.text}</span>
+                            {isPicked && (
+                              <span className="shrink-0 text-2xl">
+                                {opt.isCorrect ? "🟢" : "🔴"}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {selectedStep1 && (
+                      <div
+                        className={`p-4 rounded-2xl border-2 text-base sm:text-lg font-semibold animate-pop ${
+                          selectedStep1.isCorrect
+                            ? "bg-emerald-50 border-emerald-400 text-emerald-950"
+                            : "bg-rose-50 border-rose-400 text-rose-950"
+                        }`}
+                      >
+                        {selectedStep1.isCorrect ? "🟢 " : "🔴 "}
+                        {selectedStep1.feedback}
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                      {!step1Done && (
+                        <button
+                          type="button"
+                          onClick={() => setShowHint((prev) => !prev)}
+                          className="bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-400 font-bold text-base px-5 py-3 rounded-2xl"
+                        >
+                          🟡 {showHint ? "Masquer l'indice" : "Indice orthographe"}
+                        </button>
+                      )}
+
+                      {step1Done && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRepairStage(2);
+                            setShowHint(false);
+                          }}
+                          className="bg-sky-600 hover:bg-sky-700 text-white font-bold text-lg px-7 py-3.5 rounded-2xl shadow-md transition active:scale-95"
+                        >
+                          Étape 2 : Ajouter des adjectifs ➡️
+                        </button>
+                      )}
+                    </div>
+
+                    {showHint && !step1Done && (
+                      <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 text-amber-950 text-base sm:text-lg">
+                        🟡 <strong>Indice :</strong> {currentTexto.hintStep1}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* ÉTAPE 2 : Adjectifs */}
+                {repairStage === 2 && (
+                  <div className="space-y-4 animate-pop">
+                    <h3 className="text-xl font-bold text-amber-950 bg-amber-50 border border-amber-300 px-4 py-3 rounded-2xl">
+                      Étape 2 : Ajoute des adjectifs expressifs (attention aux accords !) :
+                    </h3>
+
+                    <div className="space-y-3">
+                      {currentTexto.step2Options.map((opt) => {
+                        const isPicked = selectedStep2 && selectedStep2.id === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => handlePickStep2(opt)}
+                            className={`w-full text-left p-4 sm:p-5 rounded-2xl border-2 font-bold text-lg sm:text-xl transition flex items-center justify-between gap-3 ${
+                              isPicked
+                                ? opt.isCorrect
+                                  ? "bg-emerald-100 border-emerald-500 text-emerald-950"
+                                  : "bg-rose-100 border-rose-500 text-rose-950"
+                                : "bg-white hover:bg-amber-50 border-slate-200 text-slate-800"
+                            }`}
+                          >
+                            <span className="break-words">{opt.text}</span>
+                            {isPicked && (
+                              <span className="shrink-0 text-2xl">
+                                {opt.isCorrect ? "🟢" : "🔴"}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {selectedStep2 && (
+                      <div
+                        className={`p-4 rounded-2xl border-2 text-base sm:text-lg font-semibold animate-pop ${
+                          selectedStep2.isCorrect
+                            ? "bg-emerald-50 border-emerald-400 text-emerald-950"
+                            : "bg-rose-50 border-rose-400 text-rose-950"
+                        }`}
+                      >
+                        {selectedStep2.isCorrect ? "🟢 " : "🔴 "}
+                        {selectedStep2.feedback}
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                      {!step2Done && (
+                        <button
+                          type="button"
+                          onClick={() => setShowHint((prev) => !prev)}
+                          className="bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-400 font-bold text-base px-5 py-3 rounded-2xl"
+                        >
+                          🟡 {showHint ? "Masquer l'indice" : "Indice adjectifs"}
+                        </button>
+                      )}
+
+                      {step2Done && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRepairStage(3);
+                            setShowHint(false);
+                          }}
+                          className="bg-amber-500 hover:bg-amber-600 text-white font-bold text-lg px-7 py-3.5 rounded-2xl shadow-md transition active:scale-95"
+                        >
+                          Étape 3 : Ajouter un complément ➡️
+                        </button>
+                      )}
+                    </div>
+
+                    {showHint && !step2Done && (
+                      <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 text-amber-950 text-base sm:text-lg">
+                        🟡 <strong>Indice :</strong> {currentTexto.hintStep2}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* ÉTAPE 3 : Complément de phrase */}
+                {repairStage === 3 && (
+                  <div className="space-y-4 animate-pop">
+                    <h3 className="text-xl font-bold text-emerald-950 bg-emerald-50 border border-emerald-300 px-4 py-3 rounded-2xl">
+                      Étape 3 : Complète le texto avec un complément de phrase (Où ? Quand ? Comment ?) :
+                    </h3>
+
+                    <div className="space-y-3">
+                      {currentTexto.step3Options.map((opt) => {
+                        const isPicked = selectedStep3 && selectedStep3.id === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => handlePickStep3(opt)}
+                            className={`w-full text-left p-4 sm:p-5 rounded-2xl border-2 font-bold text-lg sm:text-xl transition flex flex-wrap items-center justify-between gap-3 ${
+                              isPicked
+                                ? "bg-emerald-100 border-emerald-500 text-emerald-950"
+                                : "bg-white hover:bg-emerald-50 border-slate-200 text-slate-800"
+                            }`}
+                          >
+                            <span className="break-words">{opt.text}</span>
+                            <span className="text-sm font-extrabold bg-emerald-100 text-emerald-900 px-3 py-1 rounded-xl">
+                              {opt.category} {isPicked ? "🟢" : ""}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {selectedStep3 && (
+                      <div className="p-4 rounded-2xl border-2 text-base sm:text-lg font-semibold bg-emerald-50 border-emerald-400 text-emerald-950 animate-pop">
+                        🟢 {selectedStep3.feedback}
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                      {!step3Done && (
+                        <button
+                          type="button"
+                          onClick={() => setShowHint((prev) => !prev)}
+                          className="bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-400 font-bold text-base px-5 py-3 rounded-2xl"
+                        >
+                          🟡 {showHint ? "Masquer l'indice" : "Indice complément"}
+                        </button>
+                      )}
+
+                      {step3Done && (
+                        <button
+                          type="button"
+                          onClick={handleNextTexto}
+                          className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg px-7 py-3.5 rounded-2xl shadow-md transition active:scale-95"
+                        >
+                          {textoIndex < WOLF_TEXTOS.length - 1
+                            ? "Texto suivant ➡️"
+                            : "Terminer le défi des textos 🏆"}
+                        </button>
+                      )}
+                    </div>
+
+                    {showHint && !step3Done && (
+                      <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 text-amber-950 text-base sm:text-lg">
+                        🟡 <strong>Indice :</strong> {currentTexto.hintStep3}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </section>
+          ) : (
+            <section className="bg-emerald-50 border-2 border-emerald-400 rounded-3xl p-6 sm:p-10 text-center space-y-5 animate-pop shadow-md">
+              <div className="text-5xl">📱✨🐔🎉</div>
+              <h3 className="text-2xl sm:text-3xl font-bold text-emerald-950">
+                Incroyable ! Tu as réparé et enrichi les 3 textos des loups !
+              </h3>
+              <p className="text-lg sm:text-xl text-emerald-900 max-w-2xl mx-auto leading-relaxed">
+                Les messages tout croches sont devenus des phrases complètes, bien ponctuées, remplies d'adjectifs et de compléments de phrase !
+              </p>
+              <button
+                type="button"
+                onClick={handleRestartTextos}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg px-8 py-4 rounded-2xl shadow-md transition active:scale-95"
+              >
+                🔄 Rejouer avec les textos des loups
+              </button>
+            </section>
+          )}
+        </div>
+      );
+    }
+
+    /* =========================================================================
+       BARRE D'ERREUR DE SÉCURITÉ & APPLICATION PRINCIPALE (APP)
+       ========================================================================= */
+
+    class ErrorBoundary extends React.Component {
+      constructor(props) {
+        super(props);
+        this.state = { hasError: false };
+      }
+      static getDerivedStateFromError() {
+        return { hasError: true };
+      }
+      render() {
+        if (this.state.hasError) {
+          return (
+            <div className="min-h-screen flex items-center justify-center p-6 bg-amber-50">
+              <div className="bg-white rounded-3xl p-8 max-w-lg text-center border-2 border-amber-400 shadow-lg space-y-4">
+                <h2 className="text-2xl font-bold text-slate-900">Oups ! Une petite pause à la ferme.</h2>
+                <p className="text-slate-700">Clique sur le bouton ci-dessous pour recharger l'activité.</p>
+                <button
+                  type="button"
+                  onClick={() => this.setState({ hasError: false })}
+                  className="bg-amber-500 text-white font-bold px-6 py-3 rounded-2xl"
+                >
+                  Reprendre la leçon
+                </button>
+              </div>
+            </div>
+          );
+        }
+        return this.props.children;
+      }
+    }
+
+    function App() {
+      const [activeTab, setActiveTab] = useState("histoire");
+      const [earnedStars, setEarnedStars] = useState({
+        histoire: false,
+        "phrase-simple": false,
+        missions: false,
+        textos: false
+      });
+
+      const handleEarnStar = (tabKey) => {
+        setEarnedStars((prev) => ({
+          ...prev,
+          [tabKey]: true
+        }));
+      };
+
+      const totalStars = Object.values(earnedStars).filter(Boolean).length;
+
+      const TABS = [
+        {
+          id: "histoire",
+          label: "Je présente l'histoire !",
+          icon: "📖",
+          shortLabel: "1. L'histoire"
+        },
+        {
+          id: "phrase-simple",
+          label: "Qu'est-ce qu'une phrase simple ?",
+          icon: "✨",
+          shortLabel: "2. La phrase simple"
+        },
+        {
+          id: "missions",
+          label: "Les missions d'écriture",
+          icon: "✍️",
+          shortLabel: "3. Missions d'écriture"
+        },
+        {
+          id: "textos",
+          label: "Des drôles de textos !",
+          icon: "📱",
+          shortLabel: "4. Drôles de textos"
+        }
+      ];
+
+      return (
+        <ErrorBoundary>
+          <div className="min-h-screen flex flex-col bg-[#FFFDF7] text-slate-900">
+            {/* En-tête principal optimisé TNI */}
+            <header className="bg-gradient-to-r from-red-600 via-amber-500 to-amber-400 text-white shadow-lg">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white/95 flex items-center justify-center shadow-md shrink-0 animate-float">
+                      <PepEmblem />
+                    </div>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
+                        <span className="bg-white/20 backdrop-blur-xs text-white font-extrabold text-xs sm:text-sm px-3 py-0.5 rounded-full">
+                          Français • 4e année (PFEQ)
+                        </span>
+                        <span className="bg-white/20 backdrop-blur-xs text-white font-extrabold text-xs sm:text-sm px-3 py-0.5 rounded-full">
+                          Grammaire & Syntaxe
+                        </span>
+                      </div>
+                      <h1 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold tracking-tight drop-shadow-xs">
+                        La merveilleuse machine à se faire des amis !
+                      </h1>
+                      <p className="text-amber-50 font-bold text-base sm:text-lg">
+                        J'enrichis mes phrases avec des adjectifs et des compléments de phrase
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Compteur d'étoiles de progression */}
+                  <div className="self-start lg:self-auto bg-white/95 text-slate-900 px-5 py-3 rounded-2xl shadow-md border-2 border-amber-200 flex items-center gap-3 shrink-0">
+                    <span className="text-2xl">⭐</span>
+                    <div>
+                      <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                        Défis complétés
+                      </div>
+                      <div className="text-lg sm:text-xl font-display font-bold text-amber-700">
+                        {totalStars} / 4 étoiles
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Barre de navigation des 4 onglets */}
+                <nav
+                  aria-label="Navigation de la leçon"
+                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-6"
+                >
+                  {TABS.map((tab) => {
+                    const isActive = activeTab === tab.id;
+                    const isCompleted = earnedStars[tab.id];
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setActiveTab(tab.id)}
+                        className={`p-3.5 sm:p-4 rounded-2xl font-display font-bold text-base sm:text-lg text-left transition flex items-center justify-between gap-2 border-2 ${
+                          isActive
+                            ? "bg-white text-slate-900 border-white shadow-lg scale-[1.02]"
+                            : "bg-black/15 hover:bg-black/25 text-white border-white/25"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <span className="text-xl sm:text-2xl shrink-0">{tab.icon}</span>
+                          <span className="leading-snug">{tab.label}</span>
+                        </span>
+                        {isCompleted && (
+                          <span className="shrink-0 text-lg" title="Onglet complété">
+                            ⭐
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </nav>
+              </div>
+            </header>
+
+            {/* Contenu principal fluide */}
+            <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+              {activeTab === "histoire" && (
+                <TabHistoire onEarnStar={handleEarnStar} />
+              )}
+              {activeTab === "phrase-simple" && (
+                <TabPhraseSimple onEarnStar={handleEarnStar} />
+              )}
+              {activeTab === "missions" && (
+                <TabMissions onEarnStar={handleEarnStar} />
+              )}
+              {activeTab === "textos" && (
+                <TabTextos onEarnStar={handleEarnStar} />
+              )}
+            </main>
+
+            {/* Pied de page discret */}
+            <footer className="bg-amber-100/70 border-t border-amber-200 py-4 px-4 text-center text-sm sm:text-base text-amber-950 font-semibold">
+              Ferme Bagatelle • Leçon interactive de 4e année : Enrichir ses phrases à la manière de Pep 🐔✨
+            </footer>
+          </div>
+        </ErrorBoundary>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
